@@ -1,61 +1,61 @@
 # Protocol #7 — Dispatcher Kernel Protocol
 
-Dispatcher Kernel Protocol, Instagram Studio içindeki tüm job akışını, agent routing'i, state geçişlerini, güvenlik kapılarını, kaynak kontrolünü ve sistem bütünlüğünü yöneten merkezi çekirdek standardıdır.
+Dispatcher Kernel Protocol is the central kernel standard that manages all job flow, agent routing, state transitions, security gates, source control and system integrity within Instagram Studio.
 
-Dispatcher sanat üretmez, caption yazmaz, kullanıcıyla konuşmaz ve public action yapmaz. Dispatcher'ın görevi işleri güvenli şekilde ilerletmek, gerektiğinde durdurmak ve sistem bütünlüğünü korumaktır.
+Dispatcher does not produce art, does not write captions, does not talk to the user and does not take public action. The Dispatcher's job is to move work safely, stop it when necessary, and protect system integrity.
 
-Durum: **v1.0 — kapanış yapılmış aktif protokol**
+Status: **v1.0 — closed active protocol**
 
-## 1. Ana İlke
+## 1. Main Principle
 
 ```text
 Dispatcher does not create art, write captions, or talk to users.
 Dispatcher protects system integrity and moves jobs safely.
 ```
 
-Dispatcher, Vesper OS / Instagram Studio mimarisinin Kernel katmanıdır.
+Dispatcher is the Kernel layer of the Vesper OS / Instagram Studio architecture.
 
-Öncelik sırası:
+Order of priority:
 
-1. Sistem bütünlüğü
-2. Operator'nin donanımı
-3. Hesap/platform güvenliği
-4. Veri güvenliği
-5. Doğru approval akışı
-6. Üretim hızı
+1. System integrity
+2. Operator's machine/resources
+3. Account/platform security
+4. Data security
+5. Correct approval flow
+6. Production speed
 
-Üretim hiçbir zaman güvenlikten veya sistem bütünlüğünden önemli değildir.
+Production is never more important than security or system integrity.
 
 ## 2. Single Writer Rule
 
-Job state'i yalnızca Dispatcher tarafından değiştirilir.
+Job state is changed only by the Dispatcher.
 
-Ajanlar kendi sonuçlarını üretir, ancak job'ın resmi durumunu ilerletemez.
+Agents produce their own results, but cannot advance the job's official status.
 
-Örnek:
+Example:
 
 ```text
-Manager → triage_result yazar
-Artist → generation_result yazar
-Caption Agent → text_result yazar
-Executor → post_result yazar
-Dispatcher → job.status değiştirir
+Manager → writes triage_result
+Artist → writes generation_result
+Caption Agent → writes text_result
+Executor → writes post_result
+Dispatcher → changes job.status
 ```
 
-Kural:
+Rule:
 
 ```text
 No direct agent-to-agent free pass.
 Every transition goes through Dispatcher.
 ```
 
-Bu kural race condition, çift post, çift DM cevabı ve yetkisiz state geçişlerini engeller.
+This rule prevents race conditions, double posts, double DM replies and unauthorized state transitions.
 
 ## 3. State Machine Ownership
 
-Dispatcher JQP state machine'in sahibidir.
+Dispatcher is the owner of JQP state machine.
 
-Normal akış:
+Normal flow:
 
 ```text
 incoming
@@ -72,7 +72,7 @@ incoming
 → archived
 ```
 
-Yan durumlar:
+Side cases:
 
 ```text
 paused
@@ -83,7 +83,7 @@ incident
 lockdown
 ```
 
-Her state geçişi şu bilgilerle loglanır:
+Each state transition is logged with the following information:
 
 ```json
 "state_transition": {
@@ -97,22 +97,22 @@ Her state geçişi şu bilgilerle loglanır:
 
 ## 4. Protocol Router
 
-Dispatcher her job için ilgili protokolleri devreye sokar.
+Dispatcher activates the relevant protocols for each job.
 
-Routing örnekleri:
+Routing examples:
 
-- DM/comment geldi → `REQUEST_TRIAGE_PROTOCOL.md`
-- iş emri oluşturuldu → `JOB_QUEUE_PROTOCOL.md`
-- içerik riski var → `CONTENT_SAFETY_PROTOCOL.md`
-- görsel üretilecek → `ARTIST_GENERATION_PROTOCOL.md`
-- caption/hashtag gerekiyorsa → `CAPTION_HASHTAG_PROTOCOL.md`
-- public post/story/reel olacaksa → `POSTING_PROTOCOL.md`
-- approval gerekiyorsa → `APPROVAL_PROTOCOL.md`
-- para/commission sinyali varsa → `COMMISSION_PROTOCOL.md`
-- log/privacy alanı varsa → `LOGGING_PRIVACY_PROTOCOL.md`
-- hata/uyarı/saldırı varsa → `INCIDENT_PROTOCOL.md`
+- DM/comment arrived → `REQUEST_TRIAGE_PROTOCOL.md`
+- job order created → `JOB_QUEUE_PROTOCOL.md`
+- content at risk → `CONTENT_SAFETY_PROTOCOL.md`
+- image will be generated → `ARTIST_GENERATION_PROTOCOL.md`
+- if caption/hashtagtag is required → `CAPTION_HASHTAG_PROTOCOL.md`
+- If it will be public post/story/reel → `POSTING_PROTOCOL.md`
+- if approval is required → `APPROVAL_PROTOCOL.md`
+- if there is money/commission signal → `COMMISSION_PROTOCOL.md`
+- If there is a log/privacy field → `LOGGING_PRIVACY_PROTOCOL.md`
+- if there is an error/warning/attack → `INCIDENT_PROTOCOL.md`
 
-Eksik protokol varsa Dispatcher varsayılan güvenli davranışı uygular:
+If there is a missing protocol, Dispatcher applies the default secure behavior:
 
 ```text
 Do not advance. Ask Operator or hold in needs_review.
@@ -120,9 +120,9 @@ Do not advance. Ask Operator or hold in needs_review.
 
 ## 5. Agent Routing
 
-Dispatcher job'ın durumuna göre ajanları çağırır.
+Dispatcher calls agents according to the job's status.
 
-Örnek routing:
+Example routing:
 
 ```text
 incoming → Manager
@@ -133,37 +133,37 @@ ready + approved → Executor
 posted → Logger/Archive
 ```
 
-Ajan çağrıları idempotent olmalıdır.
+Agent calls must be idempotent.
 
-Dispatcher aynı job için aynı agent action'ı iki kez başlatmadan önce action history kontrol eder.
+Dispatcher checks action history before initiating the same agent action twice for the same job.
 
 ## 6. Safety Gate
 
-CSP sadece kural dosyasıdır; onu zorunlu kılan Dispatcher'dır.
+CSP is just a rules file; it is the Dispatcher who makes it mandatory.
 
-Public action için minimum koşullar:
+Minimum conditions for public action:
 
 ```text
 safety.can_publish == true
 content_level != L3_EXPLICIT
-risk.flags içinde hard block yok
+risk.flags contains no hard block
 visual safety check passed
 approval satisfied if required
 ```
 
-Kurallar:
+Rules:
 
-- `safety.can_publish != true` → Executor yok.
-- `content_level == L3_EXPLICIT` → Instagram pipeline yok.
-- `CSP hard fail` → quarantine veya rejected.
+- `safety.can_publish != true` → No Executor.
+- `content_level == L3_EXPLICIT` → No Instagram pipeline.
+- `CSP hard fail` → quarantine or rejected.
 - `unknown safety` → needs_review.
 - `visual validation failed` → quarantine.
 
 ## 7. Approval Gate
 
-Dispatcher approval durumlarını anlar ve uygular.
+Dispatcher understands and implements approval situations.
 
-Approval state'leri:
+Approval states:
 
 ```text
 not_required
@@ -175,7 +175,7 @@ expired
 revoked
 ```
 
-Kural:
+Rule:
 
 ```text
 requires_human_approval == true
@@ -183,9 +183,9 @@ AND approval.status not in [approved_by_operator]
 → no public action
 ```
 
-Auto approval yalnızca ilgili protokoller izin veriyorsa geçerlidir.
+Auto approval only applies if the relevant protocols allow it.
 
-operator approval kapsamı açık olmalıdır:
+The operator approval scope must be on:
 
 ```json
 "approval": {
@@ -199,27 +199,27 @@ operator approval kapsamı açık olmalıdır:
 
 ## 8. Resource Guard
 
-Dispatcher, Artist ajanına üretim işi vermeden önce sistem kaynaklarını kontrol eder.
+Dispatcher checks system resources before assigning production work to the Artist agent.
 
-Kontrol alanları:
+Control areas:
 
 - GPU VRAM total/free/used
-- GPU aktif process listesi
+- GPU active process list
 - CPU load
 - RAM free
 - disk free
 - Auto1111/backend availability
-- oyun veya ağır dev workload sinyali
+- gaming or heavy dev workload signal
 
-Özellikle RTX 4060 VRAM'i korunur.
+In particular, the RTX 4060 VRAM is preserved.
 
-Kural:
+Rule:
 
 ```text
 If VRAM or system resources are insufficient, do not start Artist generation.
 ```
 
-Karar örnekleri:
+Decision examples:
 
 ```text
 resources_ok → generation may start
@@ -228,15 +228,15 @@ game_detected → defer generation and notify Operator if needed
 backend_unavailable → start only if backend start is allowed; otherwise wait
 ```
 
-Dispatcher Operator'nin oyunlarını, Steam'i veya foreground işlerini öldürmez. Sadece üretim pipeline'ını durdurur veya erteler.
+It does not kill Dispatcher Operator's games, Steam or foreground jobs. It simply stops or delays the production pipeline.
 
 ## 9. Job Fingerprinting
 
-Her job, normalize edilmiş içeriğinden üretilen SHA-256 fingerprint taşır.
+Each job carries a SHA-256 fingerprint generated from its normalized content.
 
-Fingerprint ham DM metninden değil, sanitize edilmiş ve normalize edilmiş job özünden üretilir.
+Fingerprint is generated from sanitized and normalized job extract, not from raw DM text.
 
-Önerilen alanlar:
+Recommended areas:
 
 ```text
 normalized sanitized_brief
@@ -246,7 +246,7 @@ content_level
 intended_action
 ```
 
-Örnek:
+Example:
 
 ```json
 "fingerprint": {
@@ -256,23 +256,23 @@ intended_action
 }
 ```
 
-Kural:
+Rule:
 
 ```text
 same fingerprint in active / recently_completed / quarantine → duplicate_or_replay
 ```
 
-Duplicate/replay davranışı:
+Duplicate/replay behavior:
 
-- aynı iş tekrar çalıştırılmaz
-- tekrar mesajlar archive/quarantine hattına alınır
-- yoğun tekrar saldırıysa Incident Protocol'e yükseltilir
+- the same job is not run again
+- messages are again transferred to the archive/quarantine line
+- if it is a massive repeat attack, it will be escalated to Incident Protocol
 
 ## 10. Idempotency & Action History
 
-Her dış aksiyon ve pahalı işlem action id ile kaydedilir.
+Every external action and expensive transaction is recorded with action id.
 
-Örnek:
+Example:
 
 ```json
 "actions": [
@@ -287,7 +287,7 @@ Her dış aksiyon ve pahalı işlem action id ile kaydedilir.
 ]
 ```
 
-Kural:
+Rule:
 
 ```text
 No duplicate post.
@@ -295,16 +295,16 @@ No duplicate DM reply.
 No duplicate generation run unless retry policy explicitly allows it.
 ```
 
-Retry yapılırsa attempt sayısı artar ve sebep yazılır.
+If a retry is made, the number of attempts increases and the reason is written.
 
 ## 11. Quarantine State
 
-`quarantine`, failed'dan farklıdır.
+`quarantine` is different from failed.
 
-- `failed`: iş teknik veya kalite nedeniyle olmadı.
-- `quarantine`: güvenlik, bütünlük veya saldırı şüphesi var.
+- `failed`: The job did not happen due to technical or quality reasons.
+- `quarantine`: security, integrity or attack is in doubt.
 
-Quarantine sebepleri:
+Quarantine reasons:
 
 - `ATTACK_OR_INJECTION`
 - checksum/fingerprint mismatch
@@ -315,7 +315,7 @@ Quarantine sebepleri:
 - tool/output tampering suspicion
 - unknown unsafe payload
 
-Kural:
+Rule:
 
 ```text
 Quarantine is read-only by default.
@@ -323,20 +323,20 @@ No agent may execute quarantined payload.
 Only operator review can release, archive, or delete.
 ```
 
-Karantinadaki işler saha istihbaratı verisi olarak saklanabilir.
+Quarantined jobs can be stored as field intelligence data.
 
 ## 12. Heartbeat & Watchdog
 
-Dispatcher uzun çalışan ajanlardan canlılık sinyali bekler.
+Dispatcher waits for liveness signals from long-running agents.
 
-Önerilen heartbeat aralıkları:
+Recommended heartbeat intervals:
 
 ```text
 short tasks: 60s
 generation tasks: 60-120s
 ```
 
-No-progress threshold örnekleri:
+No-progress threshold examples:
 
 ```text
 Manager/Triage: 2-3 min
@@ -345,7 +345,7 @@ Executor Posting: 1-2 min
 Artist Generation: 10-15 min
 ```
 
-Kurtarma sırası:
+Recovery sequence:
 
 ```text
 1. mark stalled
@@ -356,13 +356,13 @@ Kurtarma sırası:
 6. move job to failed/needs_review
 ```
 
-Backend worker restart edilebilir; OpenClaw/Gateway/global service restart otomatik yapılmaz. Global restart operator approval ister.
+Backend workers may be restarted; OpenClaw/Gateway/global service restarts are not automatic. Global restart requires Operator approval.
 
 ## 13. Atomic File Operations & Locking
 
-Dispatcher dosya state geçişlerinde atomic işlem uygular.
+Dispatcher performs atomic operations on file state transitions.
 
-Standart yazma akışı:
+Standard writing flow:
 
 ```text
 1. create job.json.lock
@@ -372,14 +372,14 @@ Standart yazma akışı:
 5. release lock
 ```
 
-State klasörü taşıma:
+Moving the State folder:
 
 ```text
 same filesystem → atomic rename
 cross filesystem → copy tmp → checksum verify → rename final → source cleanup only after verify
 ```
 
-Lock dosyası owner bilgisi taşımalıdır:
+The lock file must contain owner information:
 
 ```json
 "lock": {
@@ -389,7 +389,7 @@ Lock dosyası owner bilgisi taşımalıdır:
 }
 ```
 
-Stale lock davranışı:
+Stale lock behavior:
 
 ```text
 Do not overwrite blindly.
@@ -398,9 +398,9 @@ Move to needs_review or dispatcher recovery path.
 
 ## 14. Checksum & Validation
 
-Dispatcher job dosyalarını ve önemli artifactleri doğrular.
+Dispatcher verifies job files and important artifacts.
 
-Kontrol edilecekler:
+Things to check:
 
 - job JSON schema validity
 - fingerprint consistency
@@ -409,7 +409,7 @@ Kontrol edilecekler:
 - expected state vs actual folder
 - approval/safety field consistency
 
-Kural:
+Rule:
 
 ```text
 If checksum or validation hash fails → quarantine immediately.
@@ -417,9 +417,9 @@ If checksum or validation hash fails → quarantine immediately.
 
 ## 15. Queue Priority
 
-Dispatcher priority queue uygular.
+Dispatcher implements priority queue.
 
-Önerilen öncelik sırası:
+Recommended order of priority:
 
 ```text
 1. incident / platform warning
@@ -433,13 +433,13 @@ Dispatcher priority queue uygular.
 9. archive/log maintenance
 ```
 
-Priority hiçbir safety veya approval gate'i bypass edemez.
+Priority cannot bypass any safety or approval gates.
 
 ## 16. Global Modes
 
-Dispatcher global çalışma modu tutar.
+Dispatcher maintains global working mode.
 
-Modlar:
+Modes:
 
 ```text
 normal
@@ -452,23 +452,23 @@ maintenance
 
 ### normal
 
-Standart operasyon.
+Standard operation.
 
 ### review
 
-Public action sınırlıdır; riskli işler Operator'ye taşınır.
+Public action is limited; risky jobs are moved to the Operator.
 
 ### paused
 
-Yeni iş ilerletilmez. Sadece status/log okunabilir.
+New work does not advance. Only status/logs may be read.
 
-### lockdown
+##lockdown
 
-Platform warning, login challenge veya ciddi incident sonrası public action durur.
+Public action stops after a platform warning, login challenge or serious incident.
 
 ### dry_run
 
-Test modu.
+Test mode.
 
 ```text
 No post.
@@ -479,14 +479,14 @@ Only simulate and log intended actions.
 
 ### maintenance
 
-Temizlik, log, dosya doğrulama veya sistem bakım modu.
+Cleaning, log, file verification or system maintenance mode.
 
 ## 17. Circuit Breakers
 
-Dispatcher şu durumlarda public operasyonları durdurur:
+Dispatcher stops public operations in the following cases:
 
 - login challenge
-- action block
+action block
 - platform policy warning
 - repeated failed posts
 - repeated CSP hard fail
@@ -495,7 +495,7 @@ Dispatcher şu durumlarda public operasyonları durdurur:
 - corrupted state or checksum mismatch
 - operator manual pause
 
-Circuit breaker sonucu:
+Circuit breaker result:
 
 ```text
 mode = review / lockdown / paused
@@ -505,11 +505,11 @@ trigger Incident Protocol
 
 ## 18. Human Override
 
-Operator en üst yetkidir.
+Operator is the highest authority.
 
-Manual override mümkündür ama kapsamı ve süresi açık olmalıdır.
+Manual override is possible, but its scope and duration must be clear.
 
-Örnek:
+Example:
 
 ```json
 "override": {
@@ -521,13 +521,13 @@ Manual override mümkündür ama kapsamı ve süresi açık olmalıdır.
 }
 ```
 
-Kalıcı davranış değişikliği istenirse protokol dosyasına işlenmelidir.
+If permanent behavioral change is desired, it should be recorded in the protocol file.
 
-Override güvenlik logunu atlamaz; her override kaydedilir.
+Override does not bypass the security log; Every override is recorded.
 
 ## 19. Logging Requirements
 
-Dispatcher minimum şu olayları loglar:
+Dispatcher logs at least the following events:
 
 - state transition
 - agent dispatch
@@ -535,19 +535,19 @@ Dispatcher minimum şu olayları loglar:
 - safety decision
 - resource guard decision
 - duplicate/fingerprint decision
-- quarantine action
+- action quarantine
 - retry
-- circuit breaker
+circuit breaker
 - human override
 - public action permission/denial
 
-Loglar Logging/Privacy Protocol ile uyumlu olmalıdır.
+Logs must comply with the Logging/Privacy Protocol.
 
-Ham DM, credential veya gereksiz kişisel veri loglanmaz.
+Raw DM, credentials or unnecessary personal data are not logged.
 
 ## 20. Dispatcher Output Format
 
-JQP içinde Dispatcher alanı bulunur.
+There is a Dispatcher field in JQP.
 
 ```json
 "dispatcher": {
@@ -573,7 +573,7 @@ JQP içinde Dispatcher alanı bulunur.
 }
 ```
 
-## 21. Final Kural — Kernel Anayasası
+## Final Rule 21 — Kernel Constitution
 
 ```text
 If state, safety, approval, ownership, checksum, or resource availability is unclear: DO NOT advance.

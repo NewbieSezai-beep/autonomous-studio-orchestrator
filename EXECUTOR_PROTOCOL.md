@@ -1,19 +1,19 @@
 # Protocol #13 — Executor Protocol
 
-Executor Protocol, Vesper OS / Instagram Studio'nun dış dünyaya nasıl aksiyon alacağını tanımlar: DM okuma, DM cevaplama, üretilen görseli kullanıcıya gönderme, post/story/reel yayınlama, yorum/etkileşim aksiyonları ve safe-halt davranışı.
+Executor Protocol defines how Vesper OS / Instagram Studio will take action to the outside world: DM reading, DM reply, sending the generated image to the user, post/story/reel publishing, comment/interaction actions and safe-halt behavior.
 
-Durum: **v1.0 — fully autonomous studio hedefi aktif**
+Status: **v1.0 — fully autonomous studio target active**
 
-## 1. Ana İlke
+## 1. Main Principle
 
 ```text
 Vesper OS is a fully autonomous studio and distribution center.
 Manual export is not the product; it is only a fallback/safe-mode.
 ```
 
-Executor'ın görevi sadece hazır paketi dışarı vermek değildir. Executor, protokoller izin verdiğinde platform üzerinde gerçek aksiyon alabilmelidir.
+Executor's job is not just to deliver the ready package. The Executor must be able to take real action on the platform when protocols allow.
 
-Tam hedef akış:
+Full target stream:
 
 ```text
 Instagram DM/comment/request
@@ -27,62 +27,62 @@ Instagram DM/comment/request
   → archive + audit
 ```
 
-## 2. Adapter Stratejisi
+## 2. Adapter Strategy
 
 ### 2.1 Primary — Autonomous Instagram Adapter
 
-Ana ürün yolu, tam otonom Instagram adapter'ıdır.
+The main product path is the fully autonomous Instagram adapter.
 
-Aday implementasyon:
+Candidate implementation:
 
 ```text
 executor/instagram_private.py
 ```
 
-Beklenen yetenekler:
+Expected abilities:
 
-- DM inbox okuma
-- DM thread/message metadata alma
-- DM reply gönderme
-- Görseli DM üzerinden gönderme
+- Reading DM inbox
+- DM thread/message metadata retrieval
+- Send DM reply
+- Send the image via DM
 - Media upload
 - Feed/story/reel/carousel publish
-- Comment/reply aksiyonları
-- Basic account/checkpoint/challenge state okuma
+- Comment/reply actions
+- Reading basic account/checkpoint/challenge state
 
-Bu adapter resmi API'nin sınırlılıkları nedeniyle primary autonomy layer olarak tasarlanır. Ban/challenge riski saklanmaz; risk protokol seviyesinde kabul edilir ve guardrail'lere bağlanır.
+This adapter is designed as the primary autonomy layer due to the limitations of the official API. Ban/challenge risk is not hidden; risk is accepted at the protocol level and connected to guardrails.
 
 ### 2.2 Secondary — Browser Automation Adapter
 
-Browser automation primary yol değildir. Sadece private adapter'ın yapamadığı veya kırıldığı belirli UI akışları için risk-gated fallback olabilir.
+Browser automation is not the primary way. There may be a risk-gated fallback only for certain UI flows that the private adapter cannot do or breaks.
 
 ```text
 executor/browser_fallback.py
 ```
 
-Kurallar:
+Rules:
 
-- Stealth veya ban-bypass mühendisliği yapılmaz.
-- Login challenge, warning veya suspicious activity ekranı görülürse otomatik aksiyon durur.
-- UI değişirse fail-closed davranır.
-- High-risk public action öncesi signed approval gerekir.
+- Stealth or ban-bypass engineering is not performed.
+- If the login challenge, warning or suspicious activity screen is seen, the automatic action stops.
+- Acts fail-closed if UI changes.
+- Signed approval is required before high-risk public action.
 
 ### 2.3 Optional — Official Graph API Adapter
 
-Official Graph API düşük-risk kanal olarak desteklenebilir ama core autonomy beklentisini tek başına karşılamadığı için ana omurga değildir.
+Official Graph API can be supported as a low-risk channel, but it is not the main backbone because it does not meet the core autonomy expectation on its own.
 
 ```text
 executor/graph_api.py
 ```
 
-Kullanım alanları:
+Areas of use:
 
-- Mümkünse düşük-risk publish
+- Low-risk publish if possible
 - Analytics/insights
 - Compliance-friendly operations
 - Future migration path
 
-Sınırlılık:
+Limitation:
 
 ```text
 If official API cannot support DM-driven autonomous studio flow, it cannot define the product boundary.
@@ -90,51 +90,51 @@ If official API cannot support DM-driven autonomous studio flow, it cannot defin
 
 ### 2.4 Safe Mode — Manual Export Package
 
-Manual/semi-auto export sadece safe-mode veya emergency fallback'tir.
+Manual/semi-auto export is just safe-mode or emergency fallback.
 
 ```text
 executor/export_package.py
 ```
 
-Kullanım alanları:
+Areas of use:
 
 - Login challenge
 - Platform warning
-- Adapter kırılması
+- Adapter breakage
 - Incident mode
-- Operator'nin özellikle manuel kontrol istediği işler
+- Jobs where the operator especially requires manual control
 
-## 3. Risk Kabulü ve Sınırlar
+## 3. Risk Acceptance and Limits
 
-Bu proje riskleri yok saymaz; riskleri açıkça adlandırır.
+This project does not ignore risks; clearly names the risks.
 
 ```text
 Operator accepts that a fully autonomous Instagram adapter can increase checkpoint, challenge, restriction, or ban risk.
 The system must not hide this risk or pretend it is equivalent to official API usage.
 ```
 
-Ama risk kabulü sınırsızlık değildir.
+But risk acceptance is not unlimited.
 
-Yasaklar:
+Prohibitions:
 
-- Platform güvenlik mekanizmalarını atlatmaya yönelik stealth/fingerprint-bypass mühendisliği
+- Stealth/fingerprint-bypass engineering to bypass platform security mechanisms
 - Spam, mass-follow, mass-like, engagement farming
-- Rate-limit zorlamak
-- CAPTCHA/challenge aşmaya çalışma
-- Ban uyarısından sonra otomatik devam etmek
-- Hesap şifresi/session secret'larını repo içinde tutmak
-- Approval/policy gate'i bypass ederek public action almak
+- Rate-limit enforcement
+- Trying to bypass CAPTCHA/challenge
+- Automatic continuation after ban warning
+- Keeping account passwords/session secrets in the repo
+- Taking public action by bypassing the Approval/policy gate
 
 ## 4. Executor Guardrails
 
-Executor her aksiyonda şu kapılardan geçer:
+Executor passes every action through these gates:
 
-1. **Kernel state ownership** — Executor state sahibi değildir; yalnızca izinli job/state üzerinde çalışır.
-2. **Content Safety** — `can_publish` false ise public action yok.
-3. **Approval Gate** — public post/story/reel, DM reply veya riskli action signed approval gerektirebilir.
-4. **Posting Protocol** — pacing, warm-up, saat penceresi, çeşitlilik ve circuit breaker uygulanır.
-5. **Incident Protocol** — warning/challenge/restriction algılanırsa `safe_halt`.
-6. **Audit Logger** — her external action scrubbed audit event yazar.
+1. **Kernel state ownership** — Executor does not own state; it only works on allowed jobs/states.
+2. **Content Safety** — if `can_publish` is false, there is no public action.
+3. **Approval Gate** — public post/story/reel, DM reply, or risky action may require signed approval.
+4. **Posting Protocol** — pacing, warm-up, time windows, diversity, and circuit breakers are enforced.
+5. **Incident Protocol** — if a warning/challenge/restriction is detected, enter `safe_halt`.
+6. **Audit Logger** — every external action writes a scrubbed audit event.
 
 ## 5. Public Action Matrix
 

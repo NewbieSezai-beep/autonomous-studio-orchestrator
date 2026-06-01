@@ -1,169 +1,169 @@
 # Instagram Studio Protocol Roadmap
 
-Bu dosya stüdyo projesi için oluşturulacak protokollerin ana listesidir.
+This file is the master list of protocols to be created for the studio project.
 
-## Mevcut
+## Available
 
-- `DM_PROTOCOL.md` — DM/comment yaklaşımı, prompt injection filtresi, yanıt şablonları, ücretsiz request büyüme fazı.
-- `JOB_QUEUE_PROTOCOL.md` — Protocol #1; ajanlar arası iş emri formatı ve status akışı.
-- `CONTENT_SAFETY_PROTOCOL.md` — Protocol #2; içerik güvenliği, üretim/yayın ayrımı ve review kuralları.
-- `POSTING_PROTOCOL.md` — Protocol #3; post/story/reel yayın ritmi, approval matrix, pacing ve circuit breaker kuralları.
-- `CAPTION_HASHTAG_PROTOCOL.md` — Protocol #4; İngilizce ağırlıklı yalın caption dili, CTA/commission metni ve hashtag rotasyon kuralları.
-- `REQUEST_TRIAGE_PROTOCOL.md` — Protocol #5; DM/comment intent sınıflandırma, brief skoru, injection savunması, spam/toxic quarantine ve Operator gate kuralları.
-- `ARTIST_GENERATION_PROTOCOL.md` — Protocol #6; sanitized brief → prompt dönüşümü, waiIllustrious default checkpoint, LoRA kullanımı, ADetailer, kalite skoru, output ve CSP checkpoint kuralları.
-- `DISPATCHER_KERNEL_PROTOCOL.md` — Protocol #7; merkezi state machine, agent/protocol routing, Resource Guard, fingerprint/idempotency, quarantine, watchdog, atomic file operations ve Kernel güvenlik anayasası.
-- `KERNEL_IMPLEMENTATION_PLAN.md` — Protocol #8; Dispatcher Kernel'in Python modül mimarisi, boot sequence'i ve MVP uygulama planı.
-- `APPROVAL_PROTOCOL.md` — Protocol #9; imzalı, scope'lu, süreli operator approval sistemi; probation, batch approval ve manual intervention kuralları.
-- `LOGGING_PRIVACY_PROTOCOL.md` — Protocol #10; veri sınıflandırma, audit trail, sanitization, secret scrubbing, quarantine/incident logları, metadata temizliği ve retention kuralları.
-- `INCIDENT_PROTOCOL.md` — Protocol #11; incident seviyeleri, lockdown/safe_halt, SOP, platform/secret/privacy/state/zombie süreçleri, recovery ve post-mortem kuralları.
-- `COMMISSION_PROTOCOL.md` — Protocol #12; v0.1 deferred placeholder, commission sinyallerini Operator Gate'e durdurur.
-- `EXECUTOR_PROTOCOL.md` — Protocol #13; tam otonom stüdyo hedefini bağlar: primary autonomous Instagram adapter, browser fallback, optional Graph API, manual export only safe-mode.
-- `setup.py`, `kernel_loop.py`, `dispatcher/` — Kernel MVP Python iskeleti; queue setup, locking, validation, fingerprint, Resource Guard, audit logging ve safe state movement.
-- `agent_loop.py` — ilk otomasyon iskeleti; pacing/delay, approval states, Instagram integration placeholder.
+- `DM_PROTOCOL.md` — DM/comment approach, prompt injection filter, response templates, free request growth phase.
+- `JOB_QUEUE_PROTOCOL.md` — Protocol #1; Inter-agent work order format and status flow.
+- `CONTENT_SAFETY_PROTOCOL.md` — Protocol #2; content security, production/publication separation and review rules.
+- `POSTING_PROTOCOL.md` — Protocol #3; post/story/reel posting cadence, approval matrix, pacing and circuit breaker rules.
+- `CAPTION_HASHTAG_PROTOCOL.md` — Protocol #4; Simple English-based caption language, CTA/commission text and hashtag rotation rules.
+- `REQUEST_TRIAGE_PROTOCOL.md` — Protocol #5; DM/comment intent classification, brief score, injection defense, spam/toxic quarantine and Operator gate rules.
+- `ARTIST_GENERATION_PROTOCOL.md` — Protocol #6; sanitized brief → prompt conversion, waiIllustrious default checkpoint, LoRA usage, ADetailer, quality score, output and CSP checkpoint rules.
+- `DISPATCHER_KERNEL_PROTOCOL.md` — Protocol #7; central state machine, agent/protocol routing, Resource Guard, fingerprint/idempotency, quarantine, watchdog, atomic file operations and Kernel security constitution.
+- `KERNEL_IMPLEMENTATION_PLAN.md` — Protocol #8; Dispatcher Kernel's Python module architecture, boot sequence and MVP implementation plan.
+- `APPROVAL_PROTOCOL.md` — Protocol #9; signed, scoped, timed operator approval system; probation, batch approval and manual intervention rules.
+- `LOGGING_PRIVACY_PROTOCOL.md` — Protocol #10; data classification, audit trail, sanitization, secret scrubbing, quarantine/incident logs, metadata cleaning and retention rules.
+- `INCIDENT_PROTOCOL.md` — Protocol #11; incident levels, lockdown/safe_halt, SOP, platform/secret/privacy/state/zombie processes, recovery and post-mortem rules.
+- `COMMISSION_PROTOCOL.md` — Protocol #12; v0.1 deferred placeholder stops commission signals to Operator Gate.
+- `EXECUTOR_PROTOCOL.md` — Protocol #13; connects fully autonomous studio target: primary autonomous Instagram adapter, browser fallback, optional Graph API, manual export only safe-mode.
+- `setup.py`, `kernel_loop.py`, `dispatcher/` — Kernel MVP Python framework; queue setup, locking, validation, fingerprint, Resource Guard, audit logging and safe state movement.
+- `agent_loop.py` — initial automation skeleton; pacing/delay, approval states, Instagram integration placeholder.
 
-## Gerekli Protokoller
+## Required Protocols
 
 ### 1. JOB_QUEUE_PROTOCOL.md
-Ajanlar arası iş emri formatı.
+Inter-agent work order format.
 
-Kapsar:
-- job id formatı
-- status akışı: incoming → triaged → approved → generating → ready → scheduled → posted → archived
+Includes:
+- job id format
+- status flow: incoming → triaged → approved → generating → ready → scheduled → posted → archived
 - JSON schema
-- hata/retry alanları
-- operator approval gate
+- error/retry fields
+- operator gate approval
 
 ### 2. CONTENT_SAFETY_PROTOCOL.md
-Hangi görseller üretilebilir/paylaşılabilir?
+What images can be produced/shared?
 
-Kapsar:
-- yaş/consent varsayımı
-- yasaklı içerik
-- Instagram’a uygunluk
-- NSFW/spicy sınırları
-- riskli istekleri review queue’ya alma
+Includes:
+- age/consent assumption
+- prohibited content
+- Compatibility with Instagram
+- NSFW/spicy borders
+- putting risky requests in the review queue
 
 ### 3. POSTING_PROTOCOL.md
-Post/story/reel paylaşım kuralları.
+Post/story/reel sharing rules.
 
-Kapsar:
-- paylaşım sıklığı
-- saat pencereleri
-- caption/hashtag çeşitlendirme
-- aynı gün aynı tarz spamlememe
-- hangi postlar Operator onayı ister
+Includes:
+- sharing frequency
+- clock windows
+- caption/hashtagtag diversification
+- Do not spam the same style on the same day
+- Which posts require Operator approval?
 
 ### 4. CAPTION_HASHTAG_PROTOCOL.md
-Metin ve hashtag sistemi.
+Text and hashtag system.
 
-Kapsar:
-- kısa caption kalıpları
-- CTA örnekleri: “request bırak”, “DM’den brief at”
-- hashtag havuzu
-- yasak/riskli hashtag listesi
-- Türkçe/İngilizce oranı
+Includes:
+- short caption patterns
+- CTA examples: “leave a request”, “send a brief via DM”
+- hashtag pool
+- banned/risky hashtag list
+- Turkish/English ratio
 
 ### 5. REQUEST_TRIAGE_PROTOCOL.md
-DM/request sınıflandırma sistemi.
+DM/request classification system.
 
-Kapsar:
+Includes:
 - casual / request / serious request / commission signal / spam / injection
-- öncelik puanı
-- brief kalitesi puanı
-- hangi istekler üretime gider
+- priority score
+- brief quality score
+- which requests go to production
 
 ### 6. ARTIST_GENERATION_PROTOCOL.md
-OpenClaw/Artist ajanının üretim standardı.
+The production standard of the OpenClaw/Artist agent.
 
-Kapsar:
-- brief → prompt dönüşümü
-- model/LoRA seçimi
-- çözünürlük presetleri
-- ADetailer kullanımı
-- output klasörü
-- kalite kontrol minimumları
+Includes:
+- brief → prompt conversion
+- model/LoRA selection
+- resolution presets
+- Using ADetailer
+- output folder
+- quality control minimums
 
 ### 7. DISPATCHER_KERNEL_PROTOCOL.md
-Vesper OS / Instagram Studio merkezi Kernel protokolü.
+Vesper OS/Instagram Studio central Kernel protocol.
 
-Kapsar:
+Includes:
 - state machine ownership
 - agent/protocol routing
-- Resource Guard / VRAM kontrolü
-- job fingerprinting ve idempotency
+- Resource Guard / VRAM control
+- job fingerprinting and idempotency
 - quarantine state
 - heartbeat/watchdog
 - atomic file operations
-- global modes ve circuit breakers
+- global modes and circuit breakers
 
 ### 8. KERNEL_IMPLEMENTATION_PLAN.md
-Dispatcher Kernel'in Python uygulama planı.
+Python implementation plan of the Dispatcher Kernel.
 
-Kapsar:
+Includes:
 - Python module layout
 - setup/bootstrap sequence
 - locks/state_machine MVP
 - Resource Guard implementation path
 - audit trail/logger
-- first useful tick hedefi
+- first useful tick target
 
 ### 9. APPROVAL_PROTOCOL.md
-Operator onayı gereken durumlar.
+Situations requiring operator approval.
 
-Kapsar:
+Includes:
 - public post
-- DM cevabı
-- commission konuşması
-- riskli içerik
-- hesap ayarı/follow/block
-- otomatik onaylanabilecek düşük riskli işler
+- DM reply
+- commission speech
+- risky content
+- account setting/follow/block
+- low risk jobs that can be automatically approved
 
 ### 10. COMMISSION_PROTOCOL.md
-Para kazanma fazı için iş akışı.
+Workflow for the monetization phase.
 
-Kapsar:
-- paketler
-- fiyatlandırma
-- revizyon hakkı
-- ödeme sonrası üretim
-- teslim/lisans dili
-- iade/iptal yaklaşımı
+Includes:
+- packages
+- pricing
+- right to revision
+- production after payment
+- delivery/license language
+- refund/cancellation approach
 
 ### 11. LOGGING_PRIVACY_PROTOCOL.md
-Kayıt, gizlilik ve veri minimizasyonu.
+Registration, privacy and data minimization.
 
-Kapsar:
-- DM loglarında ne tutulur/ne tutulmaz
-- kişisel veriyi azaltma
-- API key/şifre tutmama
-- hata loglarında sansür
+Includes:
+- What is/is not kept in DM logs
+- reducing personal data
+- Not keeping API key/password
+- censorship in error logs
 
 ### 12. INCIDENT_PROTOCOL.md
-Bir şey ters giderse ne yapılır?
+What to do if something goes wrong?
 
-Kapsar:
-- yanlış post
-- saldırgan DM akını
-- hesap uyarısı
+Includes:
+- wrong post
+- aggressive DM influx
+- account alert
 - rate limit
 - login challenge
-- prompt injection denemesi
-- Operator’ye alarm verme
+- prompt injection attempt
+- Alarming the Operator
 
 ### 13. EXECUTOR_PROTOCOL.md
-Tam otonom dağıtım merkezi / dış dünya aksiyon protokolü.
+Fully autonomous distribution center / outside world action protocol.
 
-Kapsar:
-- DM okuma ve DM cevaplama
-- üretilen görseli DM üzerinden gönderme
+Includes:
+- Reading and replying to DMs
+- send the produced image via DM
 - feed/story/reel publish
-- autonomous Instagram adapter kararları
-- Graph API'nin optional düşük-risk kanal olarak konumu
-- browser fallback sınırları
-- manual export safe-mode kuralı
-- challenge/warning/safe_halt davranışı
+- autonomous Instagram adapter decisions
+- Graph API's position as an optional low-risk channel
+- browser fallback limits
+- manual export safe-mode rule
+- challenge/warning/safe_halt behavior
 
-## Önerilen Oluşturma Sırası
+## Recommended Build Order
 
 1. `JOB_QUEUE_PROTOCOL.md`
 2. `CONTENT_SAFETY_PROTOCOL.md`

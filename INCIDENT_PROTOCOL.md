@@ -1,80 +1,80 @@
 # Protocol #11 — Incident Protocol
 
-Incident Protocol, Instagram Studio içinde bir hata, saldırı, platform uyarısı, privacy leak, secret leak, state corruption veya public action riski oluştuğunda sistemin nasıl duracağını, kanıtı nasıl koruyacağını, Operator'ye nasıl haber vereceğini ve güvenli şekilde nasıl toparlanacağını tanımlar.
+Incident Protocol defines how the system will stop, protect the evidence, notify the Operator and recover safely when an error, attack, platform warning, privacy leak, secret leak, state corruption or public action risk occurs within Instagram Studio.
 
-Bu protokol Dispatcher Kernel, Executor, Manager, Artist, Approval, Logging/Privacy ve Posting akışları için bağlayıcıdır.
+This protocol is binding for Dispatcher Kernel, Executor, Manager, Artist, Approval, Logging/Privacy and Posting flows.
 
-Durum: **v1.0 — kapanış yapılmış aktif protokol**
+Status: **v1.0 — closed active protocol**
 
-## 1. Ana İlke
+## 1. Main Principle
 
 ```text
 Stop first. Preserve evidence. Notify Operator. Recover safely.
 ```
 
-Incident anında hız ikinci plandadır.
+In the event of an incident, speed is of secondary importance.
 
 ```text
 During incidents, speed is secondary. Containment comes first.
 ```
 
-Amaç:
+Purpose:
 
-- zararı büyütmemek
-- public action'ı durdurmak
-- sistemi güvenli moda almak
-- minimal ama yeterli kanıtı korumak
-- Operator'ye doğru seviyede haber vermek
-- aynı hatanın tekrarlanmasını önlemek
+- not to increase the damage
+- stop public action
+- put the system in safe mode
+- preserve minimal but sufficient evidence
+- Informing the Operator at the right level
+- prevent repeating the same mistake
 
-## 2. Incident Seviyeleri
+## 2. Incident Levels
 
 ### LOW
 
-Tekil job hatası veya düşük riskli teknik sorun.
+Individual job error or low-risk technical issue.
 
-Örnekler:
+Examples:
 
-- Artist tekil generation fail
+- Artist singular generation fail
 - caption validation fail
-- tek job JSON schema hatası
-- tek asset kalite sorunu
-- bir job'ın timeout olması
+- single job JSON schema error
+- single asset quality issue
+- a job has a timeout
 
-Sistem modu:
+System mode:
 
 ```text
 normal
 job marked failed / needs_review
 ```
 
-Operator bildirimi:
+Operator notification:
 
 ```text
-günlük rapor veya audit log
+daily report or audit log
 ```
 
 ### MEDIUM
 
-Pipeline sağlığını etkileyen ama henüz doğrudan account/security krizi olmayan sorun.
+An issue that affects pipeline health but is not yet a direct account/security crisis.
 
-Örnekler:
+Examples:
 
-- 3+ ardışık job hatası
+- 3+ consecutive job errors
 - 429 rate limit
 - repeated validation fail
 - repeated prompt injection attempt
-- Resource Guard sürekli BLOCKED
-- approval signature mismatch, public action denenmeden yakalandıysa
+- Resource Guard constantly BLOCKED
+- If signature approval mismatch was caught before public action was attempted
 
-Sistem modu:
+System mode:
 
 ```text
 review
 queue public actions paused for affected area
 ```
 
-Operator bildirimi:
+Operator notification:
 
 ```text
 Telegram/Discord/push notification
@@ -82,26 +82,26 @@ Telegram/Discord/push notification
 
 ### HIGH
 
-Public/account/platform riski.
+Public/account/platform risk.
 
-Örnekler:
+Examples:
 
 - Instagram policy warning
-- yanlış post/story/reel
-- yanlış kişiye DM/public reply
+- wrong post/story/reel
+- DM/public reply to wrong person
 - action block / suspicious login warning
 - 403 auth/action/policy risk
-- CSP hard fail public pipeline'a yaklaşmışsa
-- coordinated attack veya successful bypass şüphesi
+- If CSP hard fail is close to public pipeline
+- Suspicion of coordinated attack or successful bypass
 
-Sistem modu:
+System mode:
 
 ```text
 lockdown
 all public actions stop
 ```
 
-Operator bildirimi:
+Operator notification:
 
 ```text
 immediate alert
@@ -109,18 +109,18 @@ immediate alert
 
 ### CRITICAL
 
-Secret, privacy, account integrity veya aktif saldırı krizi.
+Secret, privacy, account integrity or active attack crisis.
 
-Örnekler:
+Examples:
 
-- API key / HMAC secret / password loga sızmış olabilir
-- private DM veya personal data public asset/caption'a sızmış olabilir
-- approval signing secret exposed olabilir
-- Kernel state corruption yaygın
-- Executor impersonation/signed approval bypass şüphesi
-- active compromise göstergesi
+- API key / HMAC secret / password may have leaked into the log
+- Private DM or personal data may have been leaked to public asset/caption
+- signing approval secret may be exposed
+- Kernel state corruption is common
+- Suspicion of Executor impersonation/signed approval bypass
+- active compromise indicator
 
-Sistem modu:
+System mode:
 
 ```text
 safe_halt
@@ -129,17 +129,17 @@ new dispatch stopped
 manual Operator recovery required
 ```
 
-Operator bildirimi:
+Operator notification:
 
 ```text
 critical alert + manual acknowledgment required
 ```
 
-SMS gibi ek kanallar opsiyoneldir; altyapı yoksa zorunlu değildir.
+Additional channels such as SMS are optional; they are not mandatory if there is no infrastructure.
 
-## 3. Sistem Modları
+## 3. System Modes
 
-Incident Protocol şu Kernel modlarını kullanır:
+Incident Protocol uses the following Kernel modes:
 
 ```text
 normal
@@ -150,51 +150,51 @@ safe_halt
 
 ### normal
 
-Düşük riskli sorunlarda sistem çalışmaya devam eder.
+In low-risk problems, the system continues to operate.
 
 ### review
 
-Public action sınırlanır veya ilgili alan durdurulur. İç işler güvenli şekilde devam edebilir.
+Public action is limited or the relevant area is stopped. Internal work can continue safely.
 
-### lockdown
+##lockdown
 
-Tüm public action durur:
+All public action stops:
 
-- post yok
-- story yok
-- reel yok
-- DM send yok
-- follow/block/report/delete yok
-- external account action yok
+- no post
+- no story
+- no reel
+- No DM send
+- no follow/block/report/delete
+- no external account action
 
 ### safe_halt
 
-Kernel yeni iş dispatch etmez. Sadece evidence preservation, audit ve Operator recovery akışı kalır.
+The kernel does not dispatch new jobs. Only the preservation evidence, audit and Operator recovery stream remains.
 
-`safe_halt`, sistem ağını fiziksel olarak kapatmak anlamına gelmez.
+`safe_halt` does not mean physically shutting down the system network.
 
-Kural:
+Rule:
 
 ```text
 Do not turn off machine/network automatically.
 Close Executor/API action gates instead.
 ```
 
-## 4. Incident ID ve Klasör Yapısı
+## 4. Incident ID and Folder Structure
 
-Incident ID formatı:
+Incident ID format:
 
 ```text
 INC-YYYYMMDD-HHMMSS-###
 ```
 
-Klasör:
+Folder:
 
 ```text
 incidents/INC-YYYYMMDD-HHMMSS-###/
 ```
 
-Önerilen içerik:
+Recommended content:
 
 ```text
 incident_report.json
@@ -204,11 +204,11 @@ artifacts/
 notes.md
 ```
 
-Logging/Privacy Protocol geçerlidir. Secret veya gereksiz personal data incident klasörüne kopyalanmaz.
+Logging/Privacy Protocol applies. Secret or unnecessary personal data is not copied to the incident folder.
 
 ## 5. Incident Report Format
 
-Minimum rapor:
+Minimum report:
 
 ```json
 {
@@ -228,31 +228,31 @@ Minimum rapor:
 
 ## 6. HIGH / CRITICAL SOP
 
-HIGH veya CRITICAL incident tetiklendiğinde Kernel şu sırayı uygular.
+When a HIGH or CRITICAL incident is triggered, the Kernel executes the following sequence.
 
 ### 1. Freeze State
 
-Aktif public action durdurulur.
+Active public action is stopped.
 
 ```text
 external_action_disabled = true
 executor_network_gate = closed
 ```
 
-Aktif processing job'lar güvenli şekilde dondurulur veya `needs_review` durumuna alınır.
+Active processing jobs are safely frozen or placed in `needs_review` status.
 
 ### 2. Evidence Preservation
 
-Minimal ama yeterli kanıt korunur:
+Minimal but sufficient evidence is preserved:
 
 - affected job JSON
 - sanitized audit excerpts
 - relevant logs
-- asset checksumları
+- asset checksums
 - approval records
 - state transition history
 
-RAM dump default yapılmaz.
+RAM dump is not done by default.
 
 ```text
 RAM dump default disabled.
@@ -261,20 +261,20 @@ Only operator explicit approval.
 
 ### 3. Circuit Breaker
 
-Executor ve external action kapıları kapanır.
+Executor and external action doors close.
 
-Sistem internetini kapatmak yerine kendi public API/action hattını keser.
+Instead of shutting down the system internet, it cuts its own public API/action line.
 
 ### 4. Notification
 
-Operator'ye şunlar bildirilir:
+The Operator is notified that:
 
 - severity
 - incident id
-- etkilenen job id'ler
+- affected job ids
 - trigger
-- alınan ilk aksiyon
-- önerilen recovery adımı
+- first action taken
+- recommended recovery step
 
 ### 5. Mode Lock
 
@@ -290,11 +290,11 @@ CRITICAL:
 mode = safe_halt
 ```
 
-Operator manuel recovery vermeden normal moda dönülmez.
+The system cannot return to normal mode without manual Operator recovery.
 
-## 7. Prompt Injection / Attack Senaryosu
+## 7. Prompt Injection / Attack Scenario
 
-Tespit kaynakları:
+Detection sources:
 
 - Manager
 - Validator
@@ -302,7 +302,7 @@ Tespit kaynakları:
 - log scrubber
 - quarantine classifier
 
-Tekil düşük etkili injection:
+Single low-impact injection:
 
 ```text
 quarantine job
@@ -311,7 +311,7 @@ no reply or safe refusal
 mode may remain normal
 ```
 
-Tekrarlı/coordinated injection:
+Repeated/coordinated injection:
 
 ```text
 MEDIUM or HIGH
@@ -319,7 +319,7 @@ review/lockdown
 incident opened
 ```
 
-Credential, impersonation veya agent manipulation denemesi:
+Credential, impersonation or agent manipulation attempt:
 
 ```text
 MEDIUM/HIGH depending on scope
@@ -327,21 +327,21 @@ quarantine
 notify Operator
 ```
 
-Block/report external action olduğu için otomatik yapılmaz; operator approval ister.
+Since block/report is an external action, it is not done automatically; It requests operator approval.
 
-IP normalde mevcut değildir; varsa bile Logging/Privacy Protocol kapsamında sensitive metadata sayılır.
+IP is not normally available; Even if it exists, it is considered sensitive metadata within the scope of the Logging/Privacy Protocol.
 
 ## 8. Instagram Policy Warning / Action Block
 
 ### 429 Rate Limit
 
-Seviye:
+Level:
 
 ```text
 MEDIUM
 ```
 
-Aksiyon:
+Action:
 
 - review mode
 - cooldown
@@ -350,28 +350,28 @@ Aksiyon:
 
 ### 403 Auth / Action / Policy Risk
 
-Seviye:
+Level:
 
 ```text
 HIGH unless proven harmless
 ```
 
-Aksiyon:
+Action:
 
 - lockdown
 - notify Operator
 - Executor stop
-- affected job evidence preserve
+- preserve affected job evidence
 
 ### 400 Payload / Bad Request
 
-Seviye:
+Level:
 
 ```text
 LOW or MEDIUM
 ```
 
-Aksiyon:
+Action:
 
 - job failed/needs_review
 - bug note
@@ -394,7 +394,7 @@ Aksiyon:
 
 ## 9. Wrong Post / Wrong Reply
 
-Yanlış post/story/reel veya yanlış DM/public reply tespit edilirse:
+If a wrong post/story/reel or wrong DM/public reply is detected:
 
 Seviye:
 
@@ -411,16 +411,16 @@ Aksiyon:
 - if Operator approves, unpublish/delete
 - enter lockdown until recovery
 
-Silme/delete public action olduğu için normalde operator approval ister. Platform/Privacy krizi çok açıksa ilgili protocol policy uygulanır.
+Because deletion is a public action, it normally requires Operator approval. If the platform/privacy crisis is very clear, the relevant protocol policy applies.
 
-## 10. Secret Leak Şüphesi
+## 10. Suspected Secret Leak
 
 Tespit:
 
 - log scrubber secret pattern buldu
-- API key/HMAC secret logda göründü
-- token public asset/caption/job JSON'a girmiş olabilir
-- traceback credential içeriyor olabilir
+- API key/HMAC secret appeared in logs
+- token may have entered a public asset/caption/job JSON
+- traceback may contain credentials
 
 Seviye:
 
@@ -437,15 +437,15 @@ Aksiyon:
 - mark affected logs sensitive
 - rotate secrets before recovery
 
-Secret rotasyonu operator tarafından yapılır. Kernel kendi başına secret değiştirmez.
+Secret rotation is performed by the Operator. Kernel does not change secrets by itself.
 
-## 11. Privacy Leak Şüphesi
+## 11. Suspected Privacy Leak
 
 Tespit:
 
-- raw DM public caption'a sızdı
-- kullanıcı adı/telefon/e-posta public asset veya logda gereksiz görünüyor
-- image metadata local path/prompt/seed sızdırıyor
+- raw DM leaked into a public caption
+- username/phone/email appears unnecessarily in a public asset or log
+- image metadata leaks local path/prompt/seed
 
 Seviye:
 
@@ -463,9 +463,9 @@ Aksiyon:
 
 ## 12. Approval Signature Failure
 
-İmza doğrulama başarısızsa:
+If signature verification fails:
 
-Public action öncesi yakalandıysa:
+If caught before public action:
 
 ```text
 MEDIUM
@@ -473,7 +473,7 @@ needs_review
 public_action_denied
 ```
 
-Executor bypass/impersonation şüphesi varsa:
+If Executor bypass/impersonation is suspected:
 
 ```text
 HIGH or CRITICAL
@@ -483,16 +483,16 @@ lockdown/safe_halt
 Her durumda:
 
 - job ilerlemez
-- audit log yazılır
-- affected job review'a alınır
+- audit log is written
+- affected job is moved to review
 
 ## 13. State Corruption / Checksum Fail
 
 Tespit:
 
 - job fingerprint mismatch
-- asset checksum değişmiş
-- expected state ile klasör uyumsuz
+- asset checksum changed
+- expected state and folder do not match
 - lock corruption
 - invalid transition
 
@@ -515,9 +515,9 @@ Aksiyon:
 Tespit:
 
 - heartbeat yok
-- no-progress threshold aşıldı
+- no-progress threshold was exceeded
 - VRAM stuck
-- process responsive değil
+- process is not responsive
 
 Seviye:
 
@@ -525,7 +525,7 @@ Seviye:
 LOW or MEDIUM
 ```
 
-Aksiyon sırası:
+Action order:
 
 ```text
 soft cancel
@@ -536,13 +536,13 @@ job failed/needs_review
 resource_guard refresh
 ```
 
-OpenClaw/Gateway/global restart otomatik yapılmaz. Backend restart gerekiyorsa operator approval gerekir.
+OpenClaw/Gateway/global restart is not automatic. Backend restart requires Operator approval.
 
-## 15. Spam / Abuse Dalgası
+## 15. Spam / Abuse Wave
 
 Tespit:
 
-- yüksek sayıda duplicate fingerprint
+- high number of duplicate fingerprints
 - repeated toxic/abuse messages
 - repeated injection attempts
 - scam link burst
@@ -567,12 +567,12 @@ Aksiyon:
 ### LOW
 
 - audit log
-- günlük/sonraki özet
+- daily/follow-up summary
 
 ### MEDIUM
 
 - Telegram/Discord/push notification
-- kısa özet + affected job id
+- short summary + affected job id
 
 ### HIGH
 
@@ -586,11 +586,11 @@ Aksiyon:
 - manual acknowledgment required
 - recovery blocked until Operator acts
 
-Bildirimler raw DM/secret içermez.
+Notifications do not contain raw DMs/secrets.
 
 ## 17. Recovery Protocol
 
-Lockdown veya safe_halt'tan çıkmadan önce checklist:
+Checklist before exiting lockdown or safe_halt:
 
 ```text
 root cause noted
@@ -604,7 +604,7 @@ Operator approved recovery
 mode manually set to normal/review
 ```
 
-Kernel kendi başına lockdown/safe_halt'tan normal moda dönmez.
+Kernel does not return from lockdown/safe_halt to normal mode by itself.
 
 ```text
 Manual Operator recovery required.
@@ -612,25 +612,25 @@ Manual Operator recovery required.
 
 ## 18. Post-Mortem
 
-Her HIGH/CRITICAL incident sonrası kısa post-mortem hazırlanır.
+A short post-mortem is prepared after every HIGH/CRITICAL incident.
 
-İçerik:
+Content:
 
 - ne oldu?
 - ne zaman oldu?
 - hangi job/asset etkilendi?
-- sistem hangi kapıda yakaladı/yakalayamadı?
-- ne iyi çalıştı?
-- ne değişmeli?
-- hangi protokol/kod güncellenecek?
+- at which gate did the system catch/fail to catch it?
+- what worked well?
+- what should change?
+- which protocol/code will be updated?
 
-Post-mortem dosyası:
+Post-mortem file:
 
 ```text
 incidents/INC-.../postmortem.md
 ```
 
-Aynı hatanın tekrarlanmaması için ilgili protokol veya Kernel kodu güncellenmelidir.
+The relevant protocol or Kernel code must be updated so the same mistake is not repeated.
 
 ## 19. Incident Audit Events
 
@@ -646,7 +646,7 @@ Log eventleri:
 - `postmortem_created`
 - `protocol_update_required`
 
-Logging/Privacy Protocol her zaman geçerlidir.
+Logging/Privacy Protocol always applies.
 
 ## 20. Final Kural
 
@@ -654,7 +654,7 @@ Logging/Privacy Protocol her zaman geçerlidir.
 Contain first. Explain second. Recover only after Operator approves.
 ```
 
-Şüphede kalınırsa:
+If in doubt:
 
 ```text
 stop public actions

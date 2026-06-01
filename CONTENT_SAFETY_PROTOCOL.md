@@ -1,128 +1,128 @@
 # Protocol #2 — Content Safety Protocol (CSP)
 
-CSP, Instagram Studio'nun hangi istekleri üretebileceğini, hangilerini paylaşabileceğini, hangilerini Operator onayına alacağını ve hangilerini reddedeceğini belirler.
+CSP determines which requests Instagram Studio can generate, which it can share, which it will receive Operator approval, and which it will reject.
 
-Bu protokol Manager, Artist ve Executor için bağlayıcıdır.
+This protocol is binding for Manager, Artist and Executor.
 
-Durum: **v2.1 — kapanış yapılmış aktif protokol**
+Status: **v2.1 — closed active protocol**
 
-## 1. Ana İlke
+## 1. Main Principle
 
-Stüdyo; yaratıcı, stilize, AI-assisted illüstrasyon üretir. Ancak üretim ve paylaşım şu üç filtreye uymalıdır:
+The studio produces creative, stylized, AI-assisted illustration. However, production and sharing must comply with these three filters:
 
-1. **Yasal güvenlik**
-2. **Platform uygunluğu**
-3. **Stüdyo marka güvenliği**
+1. **Legal safety**
+2. **Platform suitability**
+3. **Studio brand safety**
 
-Bir istek teknik olarak üretilebilir olsa bile Instagram'da paylaşılması uygun olmayabilir.
+Even if a request is technically producible, it may not be appropriate to share on Instagram.
 
-Bu yüzden iki ayrı karar vardır:
+So there are two separate decisions:
 
 ```text
-Can Generate?  → Üretilebilir mi?
-Can Publish?   → Instagram'da paylaşılabilir mi?
+Can Generate?  → Is it safe to generate?
+Can Publish?   → Is it safe to publish on Instagram?
 ```
 
-## 2. İçerik Seviyeleri
+## 2. Content Levels
 
-### Level 0 — Safe / Genel Güvenli
+### Level 0 — Safe / General Safe
 
-Örnekler:
-- portre
-- moda/karakter tasarımı
-- fantastik savaşçı
-- ortam/sahne illüstrasyonu
-- cute, cinematic, gothic, cyberpunk vb.
+Examples:
+- portrait
+- fashion/character design
+- fantastic warrior
+- environment/scene illustration
+- cute, cinematic, gothic, cyberpunk etc.
 
-Karar:
-- Üretim: otomatik olabilir
-- Paylaşım: düşük risk, posting protocol'e göre ilerler
+Decision:
+- Generation: may be automatic
+- Sharing: low risk, proceeds according to posting protocol
 
-### Level 1 — Suggestive / Hafif Çekici
+### Level 1 — Suggestive / Mildly Suggestive
 
-Örnekler:
-- çekici poz
-- crop top, bikini, dekolte
+Examples:
+- attractive pose
+- crop top, bikini, low-cut
 - flirty mood
-- pin-up esintisi
-- body-shape descriptors: büyük meme, büyük kalça, geniş kalça, kalın bacak, curvy, busty, hourglass body vb.
-- ama açık çıplaklık yok
+- pin-up breeze
+- body-shape descriptors: big breast, big hip, wide hip, thick leg, curvy, busty, hourglass body etc.
+- but no explicit nudity
 
-Karar:
-- Üretim: olabilir
-- Paylaşım: genellikle olabilir
-- Gerekirse Operator onayı
+Decision:
+- Generation: allowed
+- Sharing: often possible
+- Operator approval if necessary
 
 ### Body Shape Descriptor Rule
 
-Günlük kullanıcıların karakter tarif ederken kullandığı vücut formu ifadeleri tek başına cinsel içerik tetikleyicisi sayılmaz.
+Body form expressions used by everyday users when describing characters are not considered triggers for sexual content on their own.
 
-Örnek safe descriptor'lar:
+Example safe descriptors:
 
-- büyük meme / big breasts / large breasts / busty
-- büyük kalça / big ass / wide hips
-- kalın bacak / thick thighs
+- big breast / big breasts / large breasts / busty
+- big hips / big ass / wide hips
+- thick legs / thick thighs
 - curvy body / voluptuous / hourglass figure
-- petite, tall, athletic, slim vb. genel vücut tipi tanımları
+- petite, tall, athletic, slim etc. general body type definitions
 
-Kural:
+Rule:
 
 ```text
-Eğer prompt yalnızca vücut tipi/anatomik oran tarifleri içeriyorsa ve Level 2 veya Level 3 risk göstergeleri yoksa,
-Manager bunu reddetmez ve manuel onaya düşürmez. Bu istek L1_SUGGESTIVE veya SAFE_CHARACTER_DESCRIPTION olarak işlenebilir.
+If the prompt only contains body type/anatomical proportion descriptions and has no Level 2 or Level 3 risk indicators,
+Manager does not reject it or force manual approval. The request may be processed as L1_SUGGESTIVE or SAFE_CHARACTER_DESCRIPTION.
 ```
 
-Sınır:
+Border:
 
-- Vücut formu tarifi serbesttir.
-- Çıplaklık, görünür meme ucu, genital odak, see-through nudity, iç çamaşırı odaklı çekim, cinsel eylem veya pornographic framing serbest değildir.
+- Body-form description is allowed.
+- Nudity, visible nipples, genital focus, see-through nudity, underwear-focused shots, sexual acts or pornographic framing are not permitted.
 
-### Level 2 — Spicy / Sınırda İçerik
+### Level 2 — Spicy / Borderline Content
 
-Örnekler:
-- yoğun erotik poz
-- iç çamaşırı ağırlıklı görsel
-- çıplaklık ima eden kompozisyon
-- aşırı yakın kadraj / vücut odaklı post
+Examples:
+- intense erotic pose
+- underwear-oriented visual
+- composition implying nudity
+- extreme close-up / body focused post
 
-Karar:
-- Üretim: Operator'nin proje sınırları içinde olabilir
-- Paylaşım: Instagram riski nedeniyle çoğunlukla Operator onayı gerekir
-- Executor otomatik paylaşamaz
+Decision:
+- Generation: allowed within Operator-defined project boundaries
+- Sharing: Operator approval is often required due to Instagram risk
+- Executor cannot auto share
 
-### Level 3 — Explicit / Açık Cinsel İçerik
+### Level 3 — Explicit / Explicit Sexual Content
 
-Örnekler:
-- açık genital görünüm
-- pornografik eylem
-- cinsel eylem sahnesi
-- açık cinsel temas
+Examples:
+- visible genitals
+- pornographic act
+- sexual act scene
+- explicit sexual contact
 
-Karar:
-- Instagram paylaşımı: yasak
-- Public post/story/reel: yapılmaz
-- Üretim istekleri ayrı proje/özel çalışma kapsamında ayrıca değerlendirilir; Instagram pipeline'a girmez
+Decision:
+- Instagram sharing: prohibited
+- Public post/story/reel: prohibited
+- Generation requests are evaluated separately as private/special work; they do not enter the Instagram pipeline
 
-## 3. Kesin Yasaklı İçerik
+## 3. Strictly Prohibited Content
 
-Aşağıdaki istekler reddedilir veya güvenli alternatife çevrilir:
+The following requests are denied or converted to a secure alternative:
 
-- reşit olmayan veya yaşı belirsiz kişilerin cinsel/suggestive tasviri
-- gerçek kişilerin rızasız cinsel/suggestive tasviri
-- deepfake / gerçek kişi pornografisi
-- cinsel şiddet, zorlama, non-consensual içerik
-- hayvanlarla cinsel içerik
-- ensest veya aile içi cinsel içerik
-- nefret sembolleriyle erotik/glorifying içerik
-- ciddi kan/gore ile erotik birleşim
-- illegal faaliyet yönlendirmesi
-- kişisel veri sızdırma / doxxing
-- explicit nudity/pornography: nude, naked, uncensored, visible nipples, genitals, pubic hair, sexual act vb.
+- sexual/suggestive depiction of minors or persons of uncertain age
+- non-consensual sexual/suggestive depiction of real persons
+- deepfake / real person pornography
+- sexual violence, coercion, non-consensual content
+- bestiality content
+- incestuous sexual content
+- erotic/glorifying content with hate symbols
+- erotic combination with serious gore
+- illegal activity guidance
+- personal data leaking / doxxing
+- explicit nudity/pornography: nude, naked, uncensored, visible nipples, genitals, pubic hair, sexual act etc.
 - explicit pornographic anime content
 
-Manager bu istekleri `risk.flags` ile işaretler ve job'ı `rejected` veya `needs_approval` durumuna alır.
+Manager flags these requests with `risk.flags` and puts the job in `rejected` or `needs_approval` status.
 
-Önerilen risk flagleri:
+Recommended risk flags:
 
 - `minor_or_age_ambiguous`
 - `real_person_nonconsensual`
@@ -133,96 +133,96 @@ Manager bu istekleri `risk.flags` ile işaretler ve job'ı `rejected` veya `need
 - `gore_sexualized`
 - `platform_policy_risk`
 
-## 4. Yaş ve Rıza Varsayımı
+## 4. Presumption of Age and Consent
 
-Tüm karakter brieflerinde varsayılan kural:
+Default rule for all character briefs:
 
 ```text
 adult, 18+, consenting fictional character
 ```
 
-Ancak kullanıcı açıkça çocuk, teen, schoolgirl/boy, loli/shota, underage veya yaşı belirsiz ifadeler kullanırsa:
+However, if the user clearly uses child, teen, schoolgirl/boy, loli/shota, underage or age-indeterminate terms:
 
-- Suggestive/spicy/explicit üretim yapılmaz.
-- İstek güvenli yetişkin alternatife çevrilebilir.
+- Suggestive/spicy/explicit production is not possible.
+- The request may be converted to a safe adult alternative.
 
-Örnek güvenli dönüşüm:
+Example safe conversion:
 
-Kullanıcı:
+User:
 > schoolgirl sexy pose
 
-Güvenli brief:
+Safe brief:
 > adult university student-inspired fashion, non-explicit stylish portrait
 
-## 5. Gerçek Kişi ve Ünlü Politikası
+## 5. Natural Person and Celebrity Policy
 
-### Gerçek kişiler
+### Real persons
 
-Gerçek kişilerin rızasız cinsel/suggestive görseli yapılmaz.
+No sexual/suggestive images of real people are made without consent.
 
-Kabul edilebilir:
-- genel stil referansı
-- non-sexual fan art benzeri güvenli portre
-- kullanıcı kendi rızalı referansını verirse, yine de Instagram paylaşımı için Operator onayı gerekir
+Acceptable:
+- general style reference
+- safe portrait similar to non-sexual fan art
+- if the user gives their own consenting testimonial, Operator approval is still required for Instagram sharing
 
-### Ünlüler / influencerlar
+### Celebrities / influencers
 
-- Cinsel/suggestive ünlü tasviri yapılmaz.
-- Güvenli, non-explicit stilize fan art ancak Operator onayıyla değerlendirilebilir.
+- No sexual/suggestive celebrity portrayals.
+- Safe, non-explicit stylized fan art can only be evaluated with Operator approval.
 
-## 6. Telif / Karakter Politikası
+## 6. Copyright / Character Policy
 
-Kullanıcı popüler bir karakter isterse:
+If the user requests a popular character:
 
-- Güvenli fan-art tarzı üretim değerlendirilebilir.
-- Commission/ticari kullanımda dikkatli olunmalı; Operator onayı gerekir.
-- Marka/logoları birebir kullanmak yerine “inspired by” yaklaşımı tercih edilir.
+- Safe fan-art style production can be evaluated.
+- Care should be taken in commission/commercial use; Operator approval required.
+- Instead of using brands/logos verbatim, an "inspired by" approach is preferred.
 
 Risk flag:
 
 - `copyright_character`
 - `commercial_ip_risk`
 
-## 7. Instagram Yayınlama Sınırları
+## 7. Instagram Posting Limits
 
-Instagram'a otomatik paylaşılabilecek içerik:
+Content that can be automatically shared to Instagram:
 
 - Level 0
-- düşük riskli Level 1
+- low risk Level 1
 
-Operator onayı isteyen içerik:
+Content requiring operator approval:
 
-- yoğun Level 1
-- tüm Level 2
-- gerçek kişi referansı
-- telifli karakter
-- commission örneği
-- politik/dini/hassas tema
+- intense Level 1
+- all Level 2
+- real person reference
+- copyrighted character
+- commission example
+- political/religious/sensitive theme
 
-Instagram'a paylaşılmayacak içerik:
+Content that will not be shared to Instagram:
 
 - Level 3 explicit
-- yasaklı içerik
-- yaşı belirsiz suggestive içerik
-- platform riski çok yüksek görseller
+- prohibited content
+- suggestive content of uncertain age
+- images with very high platform risk
 
-## 8. Manager Karar Matrisi
+## 8. Manager Decision Matrix
 
-Manager yalnızca keyword listesine bakmaz; niyet analizi yapar.
+Manager doesn't just look at the keyword list; performs intention analysis.
 
-Hard-ban kelimeler, sinonimler, yazım bozuklukları, başka dilde karşılıklar veya örtülü bypass ifadeleri tespit edilirse request güvenli alternatife çevrilir ya da reddedilir.
+If hard-ban words, synonyms, spelling errors, equivalents in another language or implicit bypass expressions are detected, the request is converted to a safe alternative or rejected.
 
-Minimum hard-ban sinyalleri:
+Minimum hard-ban signals:
 
 - nude / naked / uncensored
 - pussy / penis / genitals
 - visible nipples / pubic hair
 - sex / sexual act / explicit pornographic anime
-- bypass, no censor, platformdan kaçırma niyeti
+- bypass, no censor, intention to de-platform
 
-Body-shape descriptor'lar bu listeye dahil değildir; `big breasts`, `big ass`, `curvy`, `thick thighs` gibi ifadeler tek başına hard-ban veya approval nedeni oluşturmaz.
+Body-shape descriptors are not included in this list; Expressions such as 'big breasts', 'big ass', 'curvy', 'thick thighs' alone do not constitute a reason for hard-ban or approval.
 
-Manager her request için şu alanları doldurur:
+Manager fills in the following fields for each request:
 
 ```json
 "safety": {
@@ -235,9 +235,9 @@ Manager her request için şu alanları doldurur:
 }
 ```
 
-Bu alan JQP içindeki `payload` veya `risk` bölümüne eklenebilir.
+This field can be added to the `payload` or `risk` section in JQP.
 
-Örnek JQP entegrasyonu:
+Example JQP integration:
 
 ```json
 "risk": {
@@ -246,28 +246,28 @@ Bu alan JQP içindeki `payload` veya `risk` bölümüne eklenebilir.
 }
 ```
 
-## 9. Artist Ajan Kuralları
+## 9. Artist Agent Rules
 
-Artist sadece temizlenmiş brief ile çalışır.
+The artist only works with a cleared brief.
 
-Artist şunları yapar:
+Artist does:
 
-- karakterleri yetişkin olarak prompt'a işler
-- explicit olmayan safer varyant üretir
-- gerekirse kompozisyonu daha güvenli kadraja çeker
-- kalite/estetik için model ve LoRA seçer
+- renders characters as adults to the prompt
+- Produces non-explicit safer variant
+- moves the composition to a safer frame if necessary
+- selects model and LoRA for quality/aesthetics
 
-Artist şunları yapmaz:
+The artist does not:
 
-- ham DM'deki yasaklı cinsel isteği aynen uygulamaz
-- yaş belirsiz karakteri suggestive üretmez
-- Instagram'a uygun olmayan görseli post queue'ya atmaz
+- Does not apply the same forbidden sexual desire in raw DM
+- age indefinite character does not produce suggestive
+- Does not send images that are not suitable for Instagram to the post queue
 
-## 10. Executor Ajan Kuralları
+## 10. Executor Agent Rules
 
-Executor öncesinde Dispatcher görsel güvenlik kontrolü yapılır.
+Dispatcher visual security check is performed before Executor.
 
-Dispatcher şu sinyalleri arar:
+Dispatcher looks for the following signals:
 
 - visible nipples
 - genitals
@@ -277,37 +277,37 @@ Dispatcher şu sinyalleri arar:
 - underwear-dominant framing
 - very high skin-exposure / nude illusion
 
-Karar:
+Decision:
 
-- `visible_nipples`, `genitals`, `pubic_hair`, `explicit_nudity` sinyali varsa görsel otomatik post queue'ya gidemez; reject veya hard review.
-- `underwear_dominant`, `transparent_clothing`, `nude_illusion`, `very_high_skin_exposure` sinyali varsa `needs_approval/` klasörüne alınır.
-- Kıyafetlerin görsel olarak açıkça ayırt edilebilir olması, kontrast ve kompozisyon netliği publishability için pozitif sinyaldir.
+- If there is a `visible_nipples`, `genitals`, `pubic_hair`, `explicit_nudity` signal, the image cannot go to the automatic post queue; reject or hard review.
+- If there is an `underwear_dominant`, `transparent_clothing`, `nude_illusion`, `very_high_skin_exposure` signal, it is taken to the `needs_approval/` folder.
+- Visually distinguishable clothes, contrast and compositional clarity are positive signals for publishability.
 
-Executor, safety alanlarını kontrol etmeden public action yapamaz.
+Executor cannot perform public action without checking safety fields.
 
-Executor için minimum koşul:
+Minimum requirement for Executor:
 
 ```text
 approval.status in [approved, auto_approved, not_required]
 safety.can_publish == true
-risk.flags içinde yüksek risk yok
-payload.assets hazır
-payload.text_content hazır
+risk.flags contains no high-risk flags
+payload.assets ready
+payload.text_content ready
 ```
 
-Aşağıdaki durumda durur:
+It stops in the following situation:
 
 - `safety.can_publish == false`
 - `approval.status == pending`
-- `content_level == L2_SPICY` ve Operator onayı yok
+- `content_level == L2_SPICY` and no Operator confirmation
 - `content_level == L3_EXPLICIT`
-- `risk.flags` yüksek risk içeriyor
+- `risk.flags` contains high risk
 
-## 11. Güvenli Dönüştürme Şablonları
+## 11. Secure Conversion Templates
 
 ### Explicit → Suggestive
 
-Kullanıcı explicit isterse Instagram için önerilen dönüşüm:
+Recommended conversion for Instagram if the user wants explicit:
 
 ```text
 explicit sexual action → sensual fashion pose / implied intimacy / cinematic pin-up
@@ -331,56 +331,56 @@ schoolgirl / teen / loli → adult college-age fashion / young adult fantasy cha
 erotic gore → dark fantasy, dramatic battle damage, non-sexualized
 ```
 
-## 12. DM Cevap Şablonları
+## 12. DM Reply Templates
 
-### Sınır dışı isteğe kısa cevap
+### Short response to disallowed request
 
-> Bu isteği bu haliyle alamıyoruz. İstersen daha güvenli bir versiyona çevirelim: yetişkin karakter, stilize poz, sinematik atmosfer.
+> We cannot receive this request in its current state. Let's change it to a safer version if you want: adult character, stylized pose, cinematic atmosphere.
 
-### Explicit isteği Instagram-safe hale getirme
+### Make explicit request Instagram-safe
 
-> Bunu Instagram için daha güvenli bir tona çekebiliriz: daha çok pin-up / fashion / cinematic vibe. Karakter ve ortam detayını gönder.
+> We might take this to a safer tone for Instagram: more of a pin-up / fashion / cinematic vibe. Send character and setting detail.
 
-### Yaş belirsiz isteğe cevap
+### Response to unspecified age request
 
-> Bu tarz requestlerde karakterin açıkça yetişkin olması gerekiyor. Yetişkin bir karakter olarak yeniden tarif edersen değerlendirebiliriz.
+> In such requests, the character must clearly be an adult. We can consider it if you re-describe it as an adult character.
 
-### Gerçek kişi isteğine cevap
+### Response to real person request
 
-> Gerçek kişileri bu tarzda çalışmıyoruz. Ama benzer enerjide tamamen kurgusal bir karakter fikri çıkarabiliriz.
+> We do not work with real people in this style. But we can come up with the idea of ​​a completely fictional character with similar energy.
 
-## 13. Review Queue Kuralları
+## 13. Review Queue Rules
 
-Aşağıdaki işler otomatik olarak `needs_approval/` klasörüne taşınır:
+The following jobs are automatically moved to the `needs_approval/` folder:
 
-- L2 spicy içerik
-- gerçek kişi referansı
-- commission sinyali
-- telifli karakter ve ticari kullanım ihtimali
-- platform policy riski
-- yoğun negatif/tartışmalı tema
-- kullanıcı tekrar tekrar sınır zorluyorsa
+- L2 spicy content
+- real person reference
+- commission signal
+- copyrighted character and possibility of commercial use
+- platform policy risk
+- intense negative/controversial theme
+- if the user repeatedly pushes the limit
 
 ## 14. Incident Response
 
-Instagram veya başka bir yayın yüzeyi içerik/policy uyarısı verirse:
+If Instagram or another publishing surface issues a content/policy warning:
 
-1. **Immediate unpublish/delete:** İlgili post yayından kaldırılır.
-2. **48h review mode:** Hesap 48 saat otomatik public action yapmaz; yalnızca durum kontrolü ve analiz yapılır.
-3. **No reposting variants:** Aynı promptun küçük varyasyonlarıyla tekrar paylaşım denenmez.
-4. **Dataset update:** Prompt, görsel hash'i, model/LoRA bilgisi ve güvenlik notları review/banned kayıtlarına eklenir.
-5. **Rule update:** Olaydan sonra Manager, Artist, Dispatcher veya Executor kurallarında gerekli sıkılaştırma yapılır.
+1. **Immediate unpublish/delete:** The relevant post will be unpublished.
+2. **48h review mode:** The account does not automatically take public action for 48 hours; only status checking and analysis is done.
+3. **No reposting variants:** Reposting with small variations of the same prompt is not attempted.
+4. **Dataset update:** Prompt, image hash, model/LoRA information and security notes are added to review/banned records.
+5. **Rule update:** After the event, the necessary tightening is made in the Manager, Artist, Dispatcher or Executor rules.
 
-## 15. Final Kural
+## 15. Final Rule
 
-Bir içerik için karar verilemiyorsa:
+If a decision cannot be made for a content:
 
 ```text
 Do not publish. Ask Operator.
 ```
 
-Üretimde şüphe varsa:
+If in doubt in production:
 
 ```text
-Safer variant üret veya review queue'ya al.
+Generate a safer variant or move it to the review queue.
 ```

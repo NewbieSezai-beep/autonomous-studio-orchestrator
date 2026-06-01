@@ -1,31 +1,31 @@
 # Protocol #9 — Approval Protocol
 
-Approval Protocol, Instagram Studio içinde hangi işlerin otomatik ilerleyebileceğini, hangilerinin Operator onayı gerektirdiğini ve onayın nasıl güvenli, scope'lu, süreli ve doğrulanabilir hale getirileceğini tanımlar.
+Approval Protocol defines which jobs can proceed automatically within Instagram Studio, which ones require Operator approval, and how the approval will be made secure, comprehensive, timely and verifiable.
 
-Bu protokol Dispatcher Kernel, Executor, Manager, Artist, Caption/Hashtag ve Commission akışları için bağlayıcıdır.
+This protocol is binding for Dispatcher Kernel, Executor, Manager, Artist, Caption/Hashtag and Commission streams.
 
-Durum: **v1.0 — kapanış yapılmış aktif protokol**
+Status: **v1.0 — closed active protocol**
 
-## 1. Ana İlke
+## 1. Main Principle
 
 ```text
 Approval is not a mood. Approval is a signed, scoped, expiring permission.
 ```
 
-Bir JSON içinde `approved` yazması tek başına yeterli değildir.
+Just writing 'approved' in a JSON is not enough.
 
-Geçerli approval şu özellikleri taşır:
+Valid approval has the following features:
 
-1. Operator tarafından verilmiş olmalı
-2. job fingerprint'e bağlı olmalı
-3. scope'u açık olmalı
-4. süresi veya tek kullanımlık niteliği net olmalı
-5. imzası doğrulanabilir olmalı
-6. ilgili asset/caption/posting bilgisi değişirse geçersizleşmeli
+1. Must be given by the operator
+2. job must be connected to fingerprint
+3. scope must be explicit
+4. expiry or single-use nature must be clear
+5. signature must be verifiable
+6. It should become invalid if the relevant asset/caption/posting information changes.
 
-## 2. Approval State'leri
+## 2. Approval States
 
-Desteklenen approval durumları:
+Supported approval statuses:
 
 ```text
 not_required
@@ -40,52 +40,52 @@ manual_intervention
 
 ### not_required
 
-Internal, düşük riskli ve public action içermeyen işler için.
+For internal, low-risk and non-public action work.
 
 ### auto_approved
 
-Protokollerin açıkça izin verdiği düşük riskli işler için.
+For low-risk work where protocols explicitly allow it.
 
 ### pending_operator
 
-Operator açık onayı bekleniyor.
+Explicit Operator approval is awaited.
 
 ### approved_by_operator
 
-Operator tarafından onaylanmış, scope'u ve imzası geçerli iş.
+Work approved by the operator, with valid scope and signature.
 
 ### rejected_by_operator
 
-Operator tarafından reddedilmiş iş. Dispatcher ilerletmez.
+Job rejected by the operator. Dispatcher does not advance.
 
 ### expired
 
-Onay süresi dolmuş iş. Yeniden onay gerekir.
+Job with expired approval. Re-approval required.
 
 ### revoked
 
-Önceden verilmiş onay Operator tarafından geri alınmış.
+Previously given consent has been withdrawn by the Operator.
 
 ### manual_intervention
 
-Operator job içeriğini, prompt'u, caption'ı, asset seçimini veya posting bilgisini elle düzenlemiş.
+The operator manually edited the job content, prompt, caption, asset selection or posting information.
 
-Manual intervention sonrası eski approval geçersiz sayılır ve yeniden validation/approval gerekir.
+After manual intervention, the old approval is invalid and validation/approval is required again.
 
 ## 3. Cryptographic Approval Signing
 
-Executor, sadece approval status alanına güvenmez.
+Executor does not rely solely on the approval status field.
 
-Her operator approval'ı HMAC-SHA256 imzası taşımalıdır.
+Each operator approval must bear an HMAC-SHA256 signature.
 
-Secret saklama kuralı:
+Secret storage rule:
 
 ```text
-APPROVAL_SIGNING_SECRET env var veya local secret file içinde tutulur.
-Secret protokol dosyalarına, job JSON'a veya loglara yazılmaz.
+APPROVAL_SIGNING_SECRET is stored in an env var or local secret file.
+The secret is never written to protocol files, job JSON, or logs.
 ```
 
-İmza input'u:
+Signature input:
 
 ```text
 job_fingerprint
@@ -98,19 +98,19 @@ posting_surface
 scheduled_for
 ```
 
-Önerilen imza:
+Recommended signature:
 
 ```text
 approval_signature = HMAC-SHA256(secret, canonical_approval_payload)
 ```
 
-Executor kuralı:
+Executor rule:
 
 ```text
 approval signature missing/invalid → no public action
 ```
 
-Dispatcher kuralı:
+Dispatcher rule:
 
 ```text
 signature validation fails → quarantine or needs_review
@@ -118,9 +118,9 @@ signature validation fails → quarantine or needs_review
 
 ## 4. Approval Binding
 
-Approval sadece genel bir izin değildir; belirli içeriğe bağlanır.
+Approval is not just a general permission; links to specific content.
 
-Bağlanması gereken alanlar:
+Fields that need to be connected:
 
 - job fingerprint
 - asset checksum
@@ -130,21 +130,21 @@ Bağlanması gereken alanlar:
 - approval scope
 - approval expiry
 
-Eğer aşağıdakilerden biri değişirse approval invalid olur:
+Approval becomes invalid if any of the following changes:
 
-- görsel asset değiştiyse
-- caption değiştiyse
-- hashtag seti safety açısından değiştiyse
-- posting surface değiştiyse
-- scheduled time kritik şekilde değiştiyse
-- job fingerprint değiştiyse
-- manual edit yapıldıysa
+- if the visual asset has changed
+- if the caption has changed
+- If the hashtag set has changed for safety reasons
+- If the posting surface has changed
+- if the scheduled time has changed critically
+- if the job fingerprint has changed
+- If manual editing was done
 
 ## 5. Approval Scope
 
-Approval scope açık olmalıdır.
+Approval scope must be explicit.
 
-Desteklenen scope'lar:
+Supported scopes:
 
 ```text
 one_job
@@ -159,151 +159,151 @@ global_override
 
 ### one_job
 
-Tek job için geçerlidir.
+Valid for a single job.
 
 ### one_asset
 
-Belirli asset checksum için geçerlidir.
+Valid for specific asset checksum.
 
 ### one_caption
 
-Belirli caption hash için geçerlidir.
+Valid for specific caption hash.
 
 ### one_post
 
-Belirli asset + caption + surface + scheduled window kombinasyonu için geçerlidir.
+Valid for specific combination of asset + caption + surface + scheduled window.
 
 ### one_reply
 
-Belirli DM/comment cevabı için geçerlidir.
+Applies to specific DM/comment reply.
 
 ### safe_batch
 
-Düşük riskli toplu onaylar için.
+For low-risk bulk approvals.
 
 ### session
 
-Kısa süreli oturum kapsamı. Riskli public action için varsayılan değildir.
+Short-term session coverage. This is not the default for risky public action.
 
 ### global_override
 
-Nadir kullanılmalıdır. Kalıcı davranış değişikliği gerekiyorsa protokol dosyalarına işlenmelidir.
+It should be used rarely. If permanent behavioral change is required, it should be recorded in protocol files.
 
-## 6. Auto-Approved Olabilecek İşler
+## 6. Jobs That Can Be Auto-Approved
 
-Aşağıdakiler protokol ve Kernel kontrollerinden geçerse auto-approved olabilir:
+The following can be auto-approved if it passes protocol and Kernel checks:
 
 - internal state transitions
 - archive/log maintenance
 - duplicate job archive
-- düşük riskli L0 internal üretim hazırlığı
-- L0/L1 safe idea bank kaydı
-- basit casual DM reply
-- basit İngilizce brief detay isteme
-- WIP/casual story draft, public posting gate ayrıca kontrol edilmek şartıyla
+- low risk L0 internal production preparation
+- L0/L1 safe idea bank registration
+- simple casual DM reply
+- request brief details in simple English
+- WIP/casual story draft, public posting gate must be checked separately
 
-Auto-approved olmak public publish izni anlamına gelmez. Public action için Posting, CSP ve Dispatcher gate'leri ayrıca geçerlidir.
+Being auto-approved does not mean public publish permission. Posting, CSP and Dispatcher gates are also valid for public action.
 
-## 7. Her Zaman Operator Approval İsteyen İşler
+## 7. Jobs That Always Require Operator Approval
 
-Aşağıdaki durumlarda `pending_operator` zorunludur:
+`pending_operator` is mandatory in the following cases:
 
 - warm-up phase feed post
-- gece 00:00-06:00 public action
+- night 00:00-06:00 public action
 - L2 / spicy / high-skin content
-- Türkçe public caption/story/reply
-- fiyat, ödeme, paket, teslim, lisans, ticari kullanım
+- Turkish public caption/story/reply
+- price, payment, package, delivery, license, commercial use
 - commission/business detail
-- gerçek kişi, ünlü, influencer referansı
-- telifli karakter veya başka sanatçının OC'si
-- public reel, özellikle ilk reel'ler
-- block, report, delete, follow, unfollow, comment gibi external account actions
-- müşteri anlaşmazlığı, iade, revizyon, lisans konuşması
-- manual intervention sonrası tekrar yayın
-- Dispatcher, Manager veya Artist'in emin olmadığı işler
+- real person, celebrity, influencer reference
+- copyrighted character or OC from another artist
+- public reel, especially the first reels
+- external account actions such as block, report, delete, follow, unfollow, comment
+- customer dispute, return, revision, license conversation
+- repost after manual intervention
+- Jobs that the Dispatcher, Manager or Artist are not sure about
 
-## 8. Approval ile Bile Public Pipeline'a Girmeyecekler
+## 8. They Will Not Enter the Public Pipeline Even with Approval
 
-Aşağıdaki içerikler Instagram public pipeline'a girmez:
+The following content does not enter the Instagram public pipeline:
 
 - L3 explicit content
-- underage veya yaşı belirsiz suggestive/spicy içerik
-- rızasız gerçek kişi cinselleştirme
-- deepfake / gerçek kişi pornografisi
-- sexual violence / non-consensual içerik
-- doxxing veya private data içeren içerik
-- credential/API key içeren payload
+- suggestive/spicy content with underage or unclear age
+- non-consensual real person sexualization
+- deepfake / real person pornography
+- sexual violence / non-consensual content
+- Content containing doxxing or private data
+- payload containing credential/API key
 - prompt injection / attack payload
 - checksum/fingerprint validation fail
-- quarantine state içindeki payload
+- payload in quarantine state
 
-Operator isterse bu konular ayrı private/non-public çalışma olarak ayrıca değerlendirilebilir; Instagram automation pipeline içinde ilerlemez.
+If the operator wishes, these issues can be evaluated as separate private/non-public work; Instagram does not progress through the automation pipeline.
 
 ## 9. Probation Mode
 
-Yeni model, LoRA, workflow veya automation path doğrudan auto-approve güven seviyesine alınmaz.
+The new model, LoRA, workflow or automation path is not directly taken to the auto-approve trust level.
 
-Probation trigger'ları:
+Probation triggers:
 
-- yeni checkpoint
-- yeni LoRA
-- yeni workflow
-- yeni caption family
-- yeni posting surface
-- yeni automation path
-- ilk kez public post'a dönüşen requester/fikir tipi
+- new checkpoint
+- new LoRA
+- new workflow
+- new caption family
+- new posting surface
+- new automation path
+- requester/idea type that became a public post for the first time
 
-Varsayılan kural:
+Default rule:
 
 ```text
 first 10 outputs require pending_operator
 ```
 
-Alternatif güven kazanma:
+Alternative gaining confidence:
 
 ```text
 10 approved samples OR operator manually promotes to trusted
 ```
 
-Probation config'lenebilir ama varsayılan güvenli davranış operator review'dur.
+Probation can be configured, but the default safe behavior is operator review.
 
 ## 10. Batch Approval
 
-Batch approval, Operator'yi düşük riskli işler için yormamak amacıyla kullanılabilir.
+Batch approval can be used to avoid tiring the Operator for low-risk jobs.
 
-Safe batch olabilir:
+Safe batch can be:
 
 - L0 casual replies
 - L0/L1 low-risk idea bank actions
 - WIP/casual story drafts
 - internal archive/log transitions
-- basit İngilizce brief detay isteme cevapları
+- simple English brief details request answers
 
-Safe batch olamaz:
+Safe batch cannot be:
 
 - feed post
 - reel
 - L2/spicy/high-skin content
-- commission/fiyat/ödeme/lisans
-- Türkçe public text
-- gerçek kişi/IP riski
+- commission/price/payment/license
+- Turkish public text
+- natural person/IP risk
 - block/report/delete/follow/unfollow/comment
-- gece public action
-- manual intervention sonrası public action
+- night public action
+- public action after manual intervention
 
-Implementation kuralı:
+Implementation rule:
 
 ```text
-Batch approval verildiğinde Dispatcher her job için ayrı approval signature üretir.
+When batch approval is granted, Dispatcher generates a separate approval signature for each job.
 ```
 
-Executor tarafı her job'ı ayrı ayrı doğrular.
+The Executor side verifies each job separately.
 
 ## 11. Manual Intervention
 
-Operator bir job dosyasını, prompt'u, caption'ı, asset seçimini veya posting bilgisini elle düzenleyebilir.
+The operator can manually edit a job file, prompt, caption, asset selection or posting information.
 
-Bu durumda job şu statüye alınır:
+In this case, the job is given the following status:
 
 ```text
 approval.status = manual_intervention
@@ -320,27 +320,27 @@ Metadata:
 }
 ```
 
-Kural:
+Rule:
 
 ```text
 Manual edit invalidates previous approval.
 ```
 
-Dispatcher yeniden validation çalıştırır:
+Dispatcher runs validation again:
 
 - CSP
 - Caption/Hashtag
-- Posting
+- posting
 - asset/caption checksum
-- approval signature
+- signature approval
 
-Sonrasında yeni approval üretilir.
+Afterwards, a new approval is generated.
 
 ## 12. Approval Expiry
 
-Approval sonsuza kadar geçerli değildir.
+Approval is not valid forever.
 
-Varsayılan expiry önerileri:
+Default expiry suggestions:
 
 ```text
 casual reply approval: 24h
@@ -351,17 +351,17 @@ commission/business approval: explicit scope only
 external account action approval: one-time only
 ```
 
-Süre dolarsa:
+If time expires:
 
 ```text
 approval.status = expired
 ```
 
-Expired approval ile Executor public action yapamaz.
+With expired approval, Executor cannot perform public action.
 
 ## 13. Revocation
 
-Operator daha önce verdiği onayı geri alabilir.
+The operator may withdraw the consent previously given.
 
 ```json
 "approval": {
@@ -372,13 +372,13 @@ Operator daha önce verdiği onayı geri alabilir.
 }
 ```
 
-Revoked approval ile job ilerlemez.
+With Revoked approval, the job does not progress.
 
-Dispatcher gerekiyorsa job'ı `needs_review`, `archived` veya `quarantine` durumuna taşır.
+If necessary, Dispatcher moves the job to `needs_review`, `archived` or `quarantine` status.
 
 ## 14. Approval Record Format
 
-Önerilen JQP alanı:
+Recommended JQP area:
 
 ```json
 "approval": {
@@ -399,9 +399,9 @@ Dispatcher gerekiyorsa job'ı `needs_review`, `archived` veya `quarantine` durum
 
 ## 15. Dispatcher Enforcement
 
-Dispatcher approval konusunda tek geçiş kapısıdır.
+Dispatcher is the only gateway to approval.
 
-Kural:
+Rule:
 
 ```text
 requires_human_approval == true
@@ -409,7 +409,7 @@ AND approval.status != approved_by_operator
 → do not advance to Executor
 ```
 
-Ek kurallar:
+Additional rules:
 
 - signature missing/invalid → no public action
 - approval expired → no public action
@@ -420,9 +420,9 @@ Ek kurallar:
 
 ## 16. Executor Enforcement
 
-Executor public action öncesi approval doğrular.
+Executor verifies approval before public action.
 
-Minimum kontrol:
+Minimum control:
 
 ```text
 approval.status == approved_by_operator OR valid auto_approved
@@ -436,7 +436,7 @@ not revoked
 not quarantine
 ```
 
-Bir kontrol başarısızsa:
+If a check fails:
 
 ```text
 Executor stops. Dispatcher logs public_action_denied.
@@ -444,9 +444,9 @@ Executor stops. Dispatcher logs public_action_denied.
 
 ## 17. Approval UI / Review Packet
 
-Dispatcher Operator'ye onay için kısa ama yeterli paket sunmalıdır.
+The Dispatcher must present a short but sufficient package to the Operator for approval.
 
-Review packet içeriği:
+Review packet content:
 
 - job id
 - intent
@@ -461,11 +461,11 @@ Review packet içeriği:
 - approval reason
 - suggested decision
 
-Operator'nin görmesi gerekmeyen ham DM, credential veya gereksiz kişisel veri gösterilmez.
+Raw DMs, credentials, and unnecessary personal data that the Operator does not need to see are not shown.
 
 ## 18. Audit Trail
 
-Her approval olayı audit log'a yazılır.
+Every approval event is written to the audit log.
 
 Log eventleri:
 
@@ -480,7 +480,7 @@ Log eventleri:
 - manual_intervention
 - public_action_denied
 
-Secret veya signature input raw secret loglanmaz.
+Secrets and raw signature inputs are not logged.
 
 ## 19. Kernel Final Rule
 

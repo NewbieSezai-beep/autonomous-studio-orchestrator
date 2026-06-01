@@ -1,76 +1,76 @@
 # Protocol #10 — Logging & Privacy Protocol
 
-Logging & Privacy Protocol, Instagram Studio'nun hangi verileri kaydedebileceğini, hangi verileri asla kaydetmeyeceğini, logların kimler tarafından okunabileceğini, ne kadar saklanacağını ve sızıntı riskinin nasıl azaltılacağını tanımlar.
+Logging & Privacy Protocol defines what data Instagram Studio can log, what data it will never log, who can read the logs, how long they will be stored, and how to reduce the risk of leakage.
 
-Bu protokol Dispatcher Kernel, Manager, Artist, Caption/Hashtag, Executor, Approval ve Incident akışları için bağlayıcıdır.
+This protocol binds the Dispatcher Kernel, Manager, Artist, Caption/Hashtag, Executor, Approval and Incident streams.
 
-Durum: **v1.0 — kapanış yapılmış aktif protokol**
+Status: **v1.0 — closed active protocol**
 
-## 1. Ana İlke
+## 1. Main Principle
 
 ```text
 Logs are for accountability, not surveillance.
 Store enough to act and audit. Never store enough to harm.
 ```
 
-Logların amacı:
+Purpose of logs:
 
-- sistem davranışını denetlemek
-- hata ayıklamak
-- güvenlik olaylarını incelemek
-- state transition kanıtı tutmak
-- Operator'nin sistemi anlayabilmesini sağlamak
+- control system behavior
+- debug
+- reviewing security incidents
+- keep evidence of state transition
+- Ensuring the Operator can understand the system
 
-Logların amacı değildir:
+The purpose of logs is not:
 
-- kullanıcıların özel konuşmalarını arşivlemek
-- secret/key/token saklamak
-- gereksiz kişisel veri toplamak
-- ajanlara ihtiyaç duymadıkları context'i vermek
+- archive users' private conversations
+- storing secret/key/token
+- collect unnecessary personal data
+- giving agents context they don't need
 
-## 2. Veri Sınıflandırma Matrisi
+## 2. Data Classification Matrix
 
 ### PUBLIC
 
-Örnekler:
+Examples:
 
-- yayınlanmış post
+- published post
 - public caption
 - public hashtag
-- public story/reel asset
+- public story/reel assets
 
-Saklama:
+Storage:
 
 ```text
-Portfolio/archive olarak tutulabilir; Operator silerse veya proje politikası değişirse kaldırılır.
+May be kept as portfolio/archive material; removed if the Operator deletes it or project policy changes.
 ```
 
-Erişim:
+Access:
 
 ```text
-Public yüzeyde herkes; local archive erişimi Operator/Kernel policy'ye bağlı.
+Anyone on the public surface; local archive access depends on Operator/Kernel policy.
 ```
 
 ### INTERNAL
 
-Örnekler:
+Examples:
 
 - job id
 - state transition
 - decision log
-- resource guard sonucu
+- resource guard result
 - approval status
 - fingerprint
 - checksum
 
-Saklama:
+Storage:
 
 ```text
-Default audit retention: 30 gün
-Runtime/success logs: 7 gün
+Default audit retention: 30 days
+Runtime/success logs: 7 days
 ```
 
-Erişim:
+Access:
 
 ```text
 Least privilege. Dispatcher/Kernel full audit; worker agents only job-local context.
@@ -78,29 +78,29 @@ Least privilege. Dispatcher/Kernel full audit; worker agents only job-local cont
 
 ### PERSONAL
 
-Örnekler:
+Examples:
 
-- kullanıcı DM içeriği
-- kullanıcı adı/handle
+- user DM content
+- username/handle
 - message id
 - requester id hash
-- e-posta/telefon/adres gibi kişisel veri
+- personal data such as email/phone/address
 
-Saklama:
+Storage:
 
 ```text
-Sanitized only. Raw DM transient olmalı; normal durumda en geç 24 saat içinde purge.
+Sanitized only. Raw DMs should be transient; under normal conditions, purge within 24 hours at the latest.
 ```
 
-Erişim:
+Access:
 
 ```text
-Manager ve Dispatcher minimum gerekli scope ile. Artist/Caption/Executor ham kişisel veri görmez.
+Manager and Dispatcher with the minimum necessary scope. Artist/Caption/Executor do not see raw personal data.
 ```
 
 ### SECRET
 
-Örnekler:
+Examples:
 
 - API key
 - HMAC approval signing secret
@@ -110,23 +110,23 @@ Manager ve Dispatcher minimum gerekli scope ile. Artist/Caption/Executor ham ki�
 - OAuth token
 - private credential
 
-Saklama:
+Storage:
 
 ```text
 ASLA LOGLANMAZ.
 ```
 
-Erişim:
+Access:
 
 ```text
-Sadece ilgili process/env/local secret store. Job JSON, audit log, protocol dosyası veya metadata içine yazılmaz.
+Only the relevant process/env/local secret store. Never write it into job JSON, audit logs, protocol files, or metadata.
 ```
 
-## 3. Audit Trail Standardı
+## 3. Audit Trail Standard
 
-Dispatcher Kernel her önemli olayı audit trail'e yazar.
+Dispatcher Kernel writes every important event to the audit trail.
 
-Zorunlu alanlar:
+Required fields:
 
 ```json
 {
@@ -141,27 +141,27 @@ Zorunlu alanlar:
 }
 ```
 
-Kritik kural:
+Critical rule:
 
 ```text
-Action summary içinde ham DM, secret veya gereksiz kişisel veri bulunamaz.
+Action summaries cannot contain raw DMs, secrets, or unnecessary personal data.
 ```
 
-Kötü:
+Bad:
 
 ```text
 User said: My password is 123
 ```
 
-İyi:
+Good:
 
 ```text
 User submitted request triage; sanitized summary created.
 ```
 
-## 4. Audit Event Türleri
+## 4. Audit Event Types
 
-Minimum event türleri:
+Minimum event types:
 
 - `state_transition`
 - `agent_dispatch`
@@ -182,13 +182,13 @@ Minimum event türleri:
 - `retry`
 - `cleanup_purge`
 
-Her event log scrubber'dan geçmelidir.
+Every event must go through the log scrubber.
 
-## 5. Ham DM ve Sanitization
+## 5. Raw DM and Sanitization
 
-Kullanıcılardan gelen ham mesajlar untrusted ve personal data kabul edilir.
+Raw messages from users are considered untrusted and personal data.
 
-Akış:
+Stream:
 
 ```text
 Raw DM/comment → Manager transient read → Sanitization → JQP sanitized brief → Raw purge
@@ -196,47 +196,47 @@ Raw DM/comment → Manager transient read → Sanitization → JQP sanitized bri
 
 Manager:
 
-- mesajı okur
-- niyetini sınıflandırır
-- güvenlik taraması yapar
-- sanitized summary/brief çıkarır
+- reads the message
+- classifies intent
+- performs security scans
+- outputs sanitized summary/brief
 
-Sanitization temizler veya maskeler:
+Sanitization cleans or masks:
 
-- e-posta
-- telefon
-- adres
-- ödeme bilgisi
-- şifre benzeri diziler
-- token/key benzeri diziler
-- gereksiz özel konuşma detayı
+- email
+- phone
+- address
+- payment information
+- password-like strings
+- token/key-like arrays
+- unnecessary private conversation detail
 
-JQP'ye giren veri:
-
-```text
-raw message değil, sanitized brief/summary
-```
-
-Raw purge kuralı:
+Data entering JQP:
 
 ```text
-Normal raw DM kalıcı tutulmaz; tutulduysa en geç 24 saat içinde purge edilir.
+sanitized brief/summary, not the raw message
 ```
 
-İstisnalar:
+Raw purge rule:
 
-- incident
-- saldırı/prompt injection analizi
-- commission dispute
-- Operator'nin manuel saklama kararı
+```text
+Normally raw DMs are not retained permanently; if retained, they are purged within 24 hours at the latest.
+```
 
-Bu istisnalarda veri quarantine/sensitive retention kapsamına girer.
+Exceptions:
 
-## 6. Log Scrubber Standardı
+incident
+- attack/prompt injection analysis
+commission dispute
+- Operator's manual storage decision
 
-Log yazılmadan önce scrubber çalışır.
+In these exceptions, the data falls within the scope of quarantine/sensitive retention.
 
-Redakte edilecek örnekler:
+## 6. Log Scrubber Standard
+
+Scrubber runs before the log is written.
+
+Examples to be redacted:
 
 ```text
 API keys
@@ -255,7 +255,7 @@ payment/card info
 private URLs with tokens
 ```
 
-Yerine:
+Instead of:
 
 ```text
 [REDACTED_SECRET]
@@ -263,7 +263,7 @@ Yerine:
 [REDACTED_TOKEN]
 ```
 
-Scrubber başarısız olursa:
+If Scrubber fails:
 
 ```text
 Do not write the log line. Send sanitized failure event instead.
@@ -271,9 +271,9 @@ Do not write the log line. Send sanitized failure event instead.
 
 ## 7. Secret & Env Isolation
 
-Secret'lar yalnızca env veya local secret file içinde tutulur.
+Secrets are kept only in env or local secret file.
 
-Kural:
+Rule:
 
 ```text
 No secrets in protocol files.
@@ -283,7 +283,7 @@ No secrets in image metadata.
 No secrets in error tracebacks.
 ```
 
-Örnek secret kaynakları:
+Example secret sources:
 
 ```text
 APPROVAL_SIGNING_SECRET
@@ -292,7 +292,7 @@ Auto1111 auth if any
 OAuth/session tokens
 ```
 
-Secret yanlışlıkla tespit edilirse:
+If the secret is detected by mistake:
 
 ```text
 redact → incident note → rotate secret if needed
@@ -300,73 +300,73 @@ redact → incident note → rotate secret if needed
 
 ## 8. Access Control / Least Privilege
 
-Ajanlar sadece ihtiyaç duydukları veriyi görür.
+Agents see only the data they need.
 
 ### Dispatcher / Kernel
 
-Erişim:
+Access:
 
 - full audit metadata
-- job state
+- job status
 - fingerprint/checksum
 - approval fields
 - sanitized brief
 - quarantine metadata
 
-Raw DM yalnızca gerekli transient/sensitive scope ile.
+Raw DM only with the required transient/sensitive scope.
 
 ### Manager
 
-Erişim:
+Access:
 
 - raw DM transient processing
 - sanitized summary
 - triage metadata
 
-Manager raw DM'i kalıcı loglamaz.
+Manager raw does not log DM permanently.
 
 ### Artist
 
-Erişim:
+Access:
 
 - sanitized brief
 - visual direction
 - safety level
 - allowed model/LoRA info
 
-Artist kullanıcı adı, ham DM, ödeme bilgisi veya secret görmez.
+The artist does not see username, raw DM, payment information or secret.
 
 ### Caption/Hashtag Agent
 
-Erişim:
+Access:
 
 - sanitized caption context
 - posting surface
 - language/tone rules
 
-Ham DM veya personal details yok.
+No raw DM or personal details.
 
 ### Executor
 
-Erişim:
+Access:
 
-- publish packet
+- publish packets
 - asset path
-- caption/hashtags
+- caption/hashtagtags
 - valid approval/signature
 - posting target
 
-Executor gereksiz triage/raw data görmez.
+Executor does not see unnecessary triage/raw data.
 
 ### Operator
 
-Local full owner access. Ancak sistem yine de secret'ları loga yazmamalıdır.
+Local full owner access. However, the system should still not write secrets to the log.
 
 ## 9. Quarantine & Incident Logs
 
-Quarantine, güvenlik analizi içindir; failed klasöründen farklıdır.
+Quarantine is for security analysis; it is different from the failed folder.
 
-Quarantine saklayabilir:
+Quarantine can store:
 
 - job id
 - timestamp
@@ -378,16 +378,16 @@ Quarantine saklayabilir:
 - fingerprint
 - relevant metadata
 
-Raw payload saklama kuralı:
+Raw payload retention rule:
 
 ```text
 Only if required for attack analysis, access-restricted, marked sensitive, and not exposed to worker agents.
 ```
 
-IP gibi çok hassas metadata:
+Very sensitive metadata like IP:
 
 ```text
-Varsa bile yalnızca gerekli güvenlik analizi için tutulur; normal job loglarına girmez.
+Even if present, it is kept only for necessary security analysis; it does not enter normal job logs.
 ```
 
 Quarantine retention:
@@ -396,13 +396,13 @@ Quarantine retention:
 Manual Operator decision.
 ```
 
-Quarantine'dan release/delete/archive işlemi audit log'a yazılır.
+The release/delete/archive operation from Quarantine is written to the audit log.
 
 ## 10. Debug Logs
 
-Debug mode geçici olmalıdır.
+Debug mode should be temporary.
 
-Kural:
+Rule:
 
 ```text
 Debug mode must not stay permanently enabled.
@@ -414,43 +414,43 @@ Retention:
 DEBUG logs: 24-72h max
 ```
 
-Debug loglarda bile secret/personal scrubber çalışır.
+Secret/personal scrubber works even in debug logs.
 
-Debug işi bitince cleanup yapılır ve audit'e `cleanup_purge` event'i yazılır.
+When the debug is finished, cleanup is performed and the `cleanup_purge` event is written to the audit.
 
-## 11. Metadata Privacy — Görsel Gizliliği
+## 11. Metadata Privacy — Image Privacy
 
-Public görseller dışarı çıkmadan önce metadata temizlenir.
+Metadata is cleared before public images are released.
 
-Executor public export öncesi:
+Before Executor public export:
 
-- EXIF temizler
-- GPS/device metadata temizler
-- prompt metadata temizler
-- seed metadata temizler
-- local path/user path temizler
-- model/backend private info temizler
+- Clears EXIF
+- Clears GPS/device metadata
+- clears prompt metadata
+- clears seed metadata
+- clears local path/user path
+- clears model/backend private info
 
-Prompt/seed/privacy kuralı:
+Prompt/seed/privacy rule:
 
 ```text
 Prompt and seed are not embedded in public image files.
 ```
 
-Prompt/seed nerede tutulabilir:
+Where to keep prompt/seed:
 
 ```text
 archived job sidecar JSON
 Operator-accessible local archive
 ```
 
-Public asset:
+Public assets:
 
 ```text
 clean export copy
 ```
 
-Archive asset:
+Archive assets:
 
 ```text
 may retain generation metadata if sanitized
@@ -458,46 +458,46 @@ may retain generation metadata if sanitized
 
 ## 12. Retention Policy
 
-Varsayılan saklama süreleri:
+Default retention periods:
 
-| Veri Tipi | Süre | İşlem |
+| Data Type | Duration | Transaction |
 |---|---:|---|
-| Runtime/success logs | 7 gün | purge |
-| Audit trail | 30 gün | purge |
-| Raw DM transient | max 24 saat | purge |
-| Debug logs | 24-72 saat | purge |
-| Draft images | 3 gün | purge |
-| Generated winners/archive | Operator/proje kararı | archive or purge |
+| Runtime/success logs | 7 days | purge |
+| Audit trail | 30 days | purge |
+| Raw DM transient | max 24 hours | purge |
+| Debug logs | 24-72 hours | purge |
+| Draft images | 3 days | purge |
+| Generated winners/archive | Operator/project decision | archive or purge |
 | Quarantine | manual Operator decision | hold/release/delete |
-| Approval records | 90 gün veya ilgili iş bitene kadar | archive/purge |
-| Commission records | Commission Protocol'e bağlı | ayrı policy |
+| Approval records | 90 days or until the relevant work is completed | archive/purge |
+| Commission records | Depends on Commission Protocol | separate policy |
 
-Not:
+Note:
 
 ```text
-Secrets için en iyi silme yöntemi hiç yazmamaktır.
+The best deletion method for secrets is never writing them in the first place.
 ```
 
-SSD üzerinde secure delete garanti olmayabilir; bu yüzden secret logging prevention birincil savunmadır.
+Secure delete may not be guaranteed on SSD; That's why secret logging prevention is the primary defense.
 
 ## 13. Data Minimization
 
-Her modül şu soruyu sormalıdır:
+Every module should ask the question:
 
 ```text
-Bu veriye bu işi yapmak için gerçekten ihtiyaç var mı?
+Is this data truly needed to perform this job?
 ```
 
-Cevap hayırsa:
+If the answer is no:
 
-- loglama
-- job JSON'a yazma
-- agent'a gönderme
-- metadata içine gömme
+- logging
+- job write to JSON
+- send to agent
+- embedding in metadata
 
 ## 14. Public Action Privacy Gate
 
-Executor public action öncesi şunları kontrol eder:
+Executor checks the following before public action:
 
 ```text
 asset metadata stripped
@@ -509,7 +509,7 @@ no local path leakage
 no prompt/seed embedded in public file
 ```
 
-Bu kontrollerden biri başarısızsa:
+If any of these checks fail:
 
 ```text
 public_action_denied
@@ -518,19 +518,19 @@ needs_review
 
 ## 15. Cleanup Jobs
 
-Dispatcher periyodik cleanup job çalıştırabilir.
+Dispatcher can run periodic cleanup job.
 
-Cleanup kapsamı:
+Cleanup scope:
 
 - expired runtime logs
 - old debug logs
 - raw transient files
 - old draft images
-- stale lock files, review ile
+- stale lock files with review
 
-Cleanup işlemleri audit'e yazılır.
+Cleanup operations are written to audit.
 
-Cleanup asla şunları silmez:
+Cleanup never deletes:
 
 - active jobs
 - pending approval jobs
@@ -540,15 +540,15 @@ Cleanup asla şunları silmez:
 
 ## 16. Incident Escalation
 
-Şu durumlarda Incident Protocol tetiklenir:
+Incident Protocol is triggered when:
 
-- secret loga yazılmış olabilir
-- raw personal data public asset/caption'a sızmış olabilir
-- approval signing secret exposed olabilir
-- quarantine payload worker agent tarafından okunmuş olabilir
-- public postta private metadata bulunmuş olabilir
+- secret may have been written in the log
+- raw personal data may have been leaked to public asset/caption
+- signing approval secret may be exposed
+- may have been read by quarantine payload worker agent
+- There may be private metadata in the public post
 
-İlk aksiyon:
+First action:
 
 ```text
 stop public action
@@ -558,7 +558,7 @@ preserve minimal evidence
 redact/rotate/cleanup
 ```
 
-## 17. Final Kural
+## 17. Final Rule
 
 ```text
 If a log line would be dangerous if leaked, do not write it.

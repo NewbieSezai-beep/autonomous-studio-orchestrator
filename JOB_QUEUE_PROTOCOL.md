@@ -1,46 +1,46 @@
 # Protocol #1 — Job Queue Protocol (JQP)
 
-JQP, Instagram Studio ajanları arasındaki iletişimi serbest sohbetten çıkarıp kontrollü bir transaction / iş emri sistemine çevirir.
+JQP transforms communication between Instagram Studio agents from free chat into a controlled transaction / work order system.
 
-## 1. Amaç
+## 1. Purpose
 
-- Ajanların birbirine kontrolsüz metinle emir vermesini engellemek.
-- DM/comment gibi untrusted inputları izole etmek.
-- Her işi izlenebilir, onaylanabilir ve geri alınabilir hale getirmek.
-- Manager, Artist, Executor ve Dispatcher görev sınırlarını netleştirmek.
+- Preventing agents from giving orders to each other via uncontrolled text.
+- Isolating untrusted inputs such as DM/comment.
+- Making every job traceable, verifiable and reversible.
+- Clarifying Manager, Artist, Executor and Dispatcher duty boundaries.
 
-## 2. Queue Klasör Yapısı
+## 2. Queue Folder Structure
 
-Ana klasör:
+Main folder:
 
 ```text
 /path/to/instagram_studio/queue/
 ```
 
-Alt klasörler:
+Subfolders:
 
 ```text
-pending/         Yeni ve sıraya alınmış işler
-processing/      Bir ajan tarafından işlenen işler
-needs_approval/  Operator onayı bekleyen işler
-failed/          Hata almış veya timeout olmuş işler
-completed/       Başarıyla tamamlanan işler
-archived/        Eski tamamlanmış işler
-raw_inputs/      Ham DM/comment kayıtları; sadece Manager/Dispatcher görür
-locks/           Dosya kilidi / çalışma kilidi yardımcıları
+pending/         New queued jobs
+processing/      Jobs currently being processed by an agent
+needs_approval/  Jobs waiting for Operator approval
+failed/          Jobs that errored or timed out
+completed/       Successfully completed jobs
+archived/        Older completed jobs
+raw_inputs/      Raw DM/comment records; only Manager/Dispatcher can see them
+locks/           File lock / work lock helpers
 ```
 
-## 3. Temel Job Object Yapısı
+## 3. Basic Job Object Structure
 
-Her iş `.json` dosyasıdır.
+Each job is a `.json` file.
 
-Dosya adı önerisi:
+Filename suggestion:
 
 ```text
 ST-YYYYMMDD-HHMMSS-XXXX.json
 ```
 
-Örnek job:
+Example job:
 
 ```json
 {
@@ -87,46 +87,46 @@ ST-YYYYMMDD-HHMMSS-XXXX.json
 }
 ```
 
-## 4. Job Type Listesi
+## 4. Job Type List
 
-Geçerli `type` değerleri:
+Valid `type` values:
 
-- `REQUEST_TRIAGE` — DM/comment niyet analizi
-- `IMAGE_GENERATION` — görsel üretimi
-- `POST_PUBLISH` — post paylaşımı
-- `STORY_PUBLISH` — story paylaşımı
-- `DM_REPLY` — DM cevabı
-- `COMMENT_REPLY` — yorum cevabı
-- `COMMENT_MODERATION` — yorum saklama/silme/block review
-- `COMMISSION_INQUIRY` — ücretli iş sinyali
-- `SYSTEM_CHECK` — sistem/hesap/pipeline kontrolü
+- `REQUEST_TRIAGE` — DM/comment intent analysis
+- `IMAGE_GENERATION` — image generation
+- `POST_PUBLISH` — post sharing
+- `STORY_PUBLISH` — story sharing
+- `DM_REPLY` — DM reply
+- `COMMENT_REPLY` — comment reply
+- `COMMENT_MODERATION` — hide/delete comments/block review
+- `COMMISSION_INQUIRY` — paid job signal
+- `SYSTEM_CHECK` — system/account/pipeline check
 
-Eski/kaçınılacak ad:
+Obsolete/avoidable name:
 
-- `POST_GENERATION` kullanılmaz; belirsizdir. Görsel üretimi `IMAGE_GENERATION`, paylaşım `POST_PUBLISH` olmalıdır.
+- `POST_GENERATION` is not used; is uncertain. Image generation should be `IMAGE_GENERATION` and sharing should be `POST_PUBLISH`.
 
-## 5. Status Akışı
+## 5. Status Stream
 
-Temel akış:
+Basic flow:
 
 ```text
 pending → processing → completed → archived
 ```
 
-Onaylı akış:
+Approved stream:
 
 ```text
 pending → processing → needs_approval → pending/processing → completed
 ```
 
-Hatalı akış:
+Faulty flow:
 
 ```text
 pending/processing → failed
-failed → pending   # sadece Dispatcher/Operator retry kararıyla
+failed → pending   # only by Dispatcher/Operator retry decision
 ```
 
-Geçerli `status` değerleri:
+Valid `status` values:
 
 - `pending`
 - `processing`
@@ -137,7 +137,7 @@ Geçerli `status` değerleri:
 
 ## 6. Approval Gate
 
-`requires_human_approval` tek boolean olarak kullanılmaz. Bunun yerine `approval` objesi zorunludur.
+`requires_human_approval` is not used as a single boolean. Instead, the `approval` object is required.
 
 ```json
 "approval": {
@@ -149,7 +149,7 @@ Geçerli `status` değerleri:
 }
 ```
 
-Geçerli `approval.status` değerleri:
+Valid `approval.status` values are:
 
 - `not_required`
 - `pending`
@@ -157,127 +157,127 @@ Geçerli `approval.status` değerleri:
 - `rejected`
 - `auto_approved`
 
-Executor yalnızca şu durumlarda public action yapabilir:
+Executor can only perform public action if:
 
 ```text
 approval.required == false && approval.status == "not_required"
 ```
 
-veya
+or
 
 ```text
 approval.status == "approved"
 ```
 
-veya
+or
 
 ```text
 approval.status == "auto_approved"
 ```
 
-Executor şu durumda hiçbir şey yapamaz:
+Executor can't do anything if:
 
 - `approval.status == "pending"`
 - `approval.status == "rejected"`
 - `status == "needs_approval"`
-- `risk.flags` içinde yüksek risk bayrağı varsa
+- If there is a high risk flag in `risk.flags`
 
-## 7. Otomatik Onay Kuralları
+## 7. Auto Approval Rules
 
-Otomatik onay sadece düşük riskli işler için geçerlidir.
+Automatic approval only applies to low-risk jobs.
 
-Otomatik onaylanabilir:
+Automatically confirmable:
 
-- basit selam cevabı
-- basit teşekkür cevabı
-- kullanıcıdan daha net brief isteme
-- public olmayan, düşük riskli DM cevabı
+- simple hello reply
+- simple thank you response
+- requesting a clearer brief from the user
+- non-public, low-risk DM response
 
-Operator onayı gerektirir:
+Requires operator approval:
 
-- post/story/reel paylaşımı
-- commission sinyali
-- fiyat/teslim/ödeme konuşması
-- NSFW/spicy sınırına yaklaşan içerik
-- takip/block/report gibi hesap aksiyonları
-- hesap bio/ayar değişikliği
-- tartışmalı, saldırgan veya hukuki riskli içerik
+- post/story/reel sharing
+- commission signal
+- price/delivery/payment discussion
+- Content bordering on NSFW/spicy
+- account actions such as follow/block/report
+- account bio/settings change
+- controversial, offensive or legal risk content
 
 ## 8. Role-Based Access Control
 
 ### Manager
 
-Yetki:
+Authority:
 
-- Ham DM/comment kayıtlarını okuyabilir.
-- Prompt injection filtreler.
-- Niyet sınıflandırır.
-- `payload.brief` oluşturur.
-- `approval` ihtiyacını belirler.
-- Artist veya Executor için job hazırlar.
+- Can read raw DM/comment records.
+- Prompt injection filters.
+- Classifies intent.
+- Creates `payload.brief`.
+- Determines the need for `approval`.
+- Prepares jobs for Artist or Executor.
 
-Yasak:
+Forbidden:
 
-- Instagram’a public action yapmaz.
-- Görsel üretmez.
-- Executor onayını atlamaz.
+- Does not make public action on Instagram.
+- Does not produce images.
+- Does not skip Executor approval.
 
 ### Artist
 
-Yetki:
+Authority:
 
-- Sadece temizlenmiş `payload.brief` görür.
-- Prompt/model/LoRA/çözünürlük seçer.
-- Görsel üretir.
-- `payload.assets` içine dosya yollarını yazar.
-- Generation metadata’yı `payload.generation` içine ekler.
+- Only sees the cleared `payload.brief`.
+- Selects prompt/model/LoRA/resolution.
+- Produces visuals.
+- Writes file paths into `payload.assets`.
+- Adds generation metadata to `payload.generation`.
 
-Yasak:
+Forbidden:
 
-- Ham DM/comment metnini okumaz.
-- Instagram’a dokunmaz.
-- Caption/DM stratejisi üretmez.
+- Does not read raw DM/comment text.
+- Does not touch Instagram.
+- Does not produce Caption/DM strategy.
 
 ### Executor
 
-Yetki:
+Authority:
 
-- Sadece onaylı işleri çalıştırır.
-- Hazır `payload.text_content` ve `payload.assets` kullanır.
-- Post/story/DM/comment gibi dış aksiyonları uygular.
-- Sonuç URL/id bilgisini job’a yazar.
+- Only runs approved jobs.
+- Uses ready-made `payload.text_content` and `payload.assets`.
+- Applies external actions such as post/story/DM/comment.
+- Writes the result URL/id information to the job.
 
-Yasak:
+Forbidden:
 
-- Ham DM/comment yorumlamaz.
-- Kendi başına strateji üretmez.
-- Onaysız public action yapmaz.
-- `approval.pending` job’a dokunmaz.
+- Raw DM/comment does not comment.
+- It does not produce strategies on its own.
+- Does not perform public action without approval.
+- `approval.pending` does not touch the job.
 
 ### Dispatcher
 
-Dispatcher ajan değil; sistem kernel / trafik polisidir.
+Dispatcher is not an agent; The system is the kernel/traffic cop.
 
-Görev:
+Task:
 
-- Klasörleri izler.
-- JSON schema doğrular.
-- Job’ları sıradaki aşamaya taşır.
-- Atomic move / lock yönetir.
-- Timeout ve retry yönetir.
-- Hata durumunda Incident Protocol tetikler.
+- Tracks folders.
+- Validates JSON schema.
+- Moves jobs to the next stage.
+- Manages atomic move / lock.
+- Manages timeout and retry.
+- Triggers Incident Protocol in case of error.
 
-Yasak:
+Forbidden:
 
-- LLM gibi yorum yapmaz.
-- İçerik kararı vermez.
-- Approval kararını kendisi üretmez.
+- Doesn't comment like LLM.
+- Does not make content decisions.
+- It does not produce the Approval decision itself.
 
-## 9. Raw Input İzolasyonu
+## 9. Raw Input Isolation
 
-Ham DM/comment metni job dosyasına doğrudan gömülmez.
+Raw DM/comment text is not directly embedded in the job file.
 
-Doğru kullanım:
+Correct usage:
 
 ```json
 "payload": {
@@ -290,26 +290,26 @@ Doğru kullanım:
 }
 ```
 
-`raw_inputs/` erişimi:
+`raw_inputs/` access:
 
-- Manager: okuyabilir
-- Dispatcher: taşıma/doğrulama için görebilir
-- Artist: okuyamaz
-- Executor: okuyamaz
+- Manager: can read
+- Dispatcher: visible for transport/verification
+- Artist: cannot read
+- Executor: cannot read
 
-## 10. Lock ve Atomic Move
+## 10. Lock and Atomic Move
 
-Aynı job’a iki ajan aynı anda dokunamaz.
+Two agents cannot touch the same job at the same time.
 
-Kurallar:
+Rules:
 
-1. Ajan job alırken önce atomic rename ile `pending/` → `processing/` taşır.
-2. İşleme başlamadan `locks/<job_id>.lock` oluşturur.
-3. İş bitince lock silinir.
-4. `updated_at` her state değişiminde güncellenir.
-5. Timeout olursa Dispatcher job’ı `failed/` klasörüne taşır.
+1. While taking a job, the agent first moves `pending/` → `processing/` with atomic rename.
+2. It creates `locks/<job_id>.lock` before starting the process.
+3. When the job is completed, the lock is deleted.
+4. `updated_at` is updated every time the state changes.
+5. If there is a timeout, Dispatcher moves the job to the `failed/` folder.
 
-Lock dosyası örneği:
+Lock file example:
 
 ```json
 {
@@ -320,11 +320,11 @@ Lock dosyası örneği:
 }
 ```
 
-## 11. Logging Standardı
+## 11. Logging Standard
 
-Her ajan job içindeki `logs` alanına ekleme yapar.
+Each agent adds to the `logs` field in the job.
 
-Örnek:
+Example:
 
 ```json
 {
@@ -336,17 +336,17 @@ Her ajan job içindeki `logs` alanına ekleme yapar.
 }
 ```
 
-Loglarda şunlar tutulmaz:
+The following are not kept in logs:
 
-- şifre
+- password
 - API key
 - private token
-- tam ham DM içeriği
-- gereksiz kişisel veri
+- full raw DM content
+- unnecessary personal data
 
 ## 12. Risk Flags
 
-Örnek `risk.flags` değerleri:
+Example `risk.flags` values:
 
 - `prompt_injection`
 - `system_exfiltration_request`
@@ -359,11 +359,11 @@ Loglarda şunlar tutulmaz:
 - `minor_or_age_ambiguous`
 - `platform_policy_risk`
 
-Yüksek risk flag varsa job otomatik olarak `needs_approval/` klasörüne taşınır.
+If there is a high risk flag, the job is automatically moved to the `needs_approval/` folder.
 
-## 13. Minimal Örnekler
+## 13. Minimal Examples
 
-### Basit DM Reply
+### Simple DM Reply
 
 ```json
 {
@@ -398,7 +398,7 @@ Yüksek risk flag varsa job otomatik olarak `needs_approval/` klasörüne taşı
     "brief": {},
     "generation": {},
     "assets": [],
-    "text_content": "Selam, hoş geldin. Request fikrin varsa karakter + sahne + vibe yazabilirsin.",
+    "text_content": "Hey, welcome. If you have a request idea, send character + scene + vibe.",
     "publish_target": "dm:ig_user_123"
   },
   "risk": {
@@ -409,7 +409,7 @@ Yüksek risk flag varsa job otomatik olarak `needs_approval/` klasörüne taşı
 }
 ```
 
-### Görsel Üretim İşi
+### Visual Production Work
 
 ```json
 {
@@ -461,10 +461,10 @@ Yüksek risk flag varsa job otomatik olarak `needs_approval/` klasörüne taşı
 }
 ```
 
-## 14. Final Kural
+## 14. Final Rule
 
-Bir iş public dünyaya temas ediyorsa Executor yalnızca şunu sorar:
+If a job touches the public world, Executor simply asks:
 
-> Bu job onaylı mı, asset ve metin hazır mı, target belli mi?
+> Is this job approved, are the assets and text ready, is the target clear?
 
-Cevaplardan biri hayırsa job çalıştırılmaz.
+If one of the answers is no, the job will not be run.

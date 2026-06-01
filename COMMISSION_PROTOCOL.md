@@ -1,32 +1,32 @@
 # Protocol #12 — Commission Protocol
 
-Commission Protocol, Instagram Studio hesabı büyüdükten sonra ücretli iş, fiyatlandırma, ödeme, revizyon, teslim ve lisans süreçlerini yönetecek protokoldür.
+Commission Protocol is the protocol that will manage paid work, pricing, payment, revision, delivery and licensing processes after the Instagram Studio account grows.
 
-Durum: **v0.1 — deferred / growth phase için beklemede**
+Status: **v0.1 — deferred / pending for growth phase**
 
-## 1. Mevcut Karar
+## 1. Current Decision
 
-Bu protokol şimdilik detaylandırılmayacaktır.
+This protocol will not be detailed for now.
 
-Sebep:
+Reason:
 
 ```text
-Hesap erken büyüme fazındadır. Commission talepleri beklenen ana akış değildir.
+The account is in an early growth phase. Commission requests are not the expected primary flow.
 ```
 
-Şimdilik sistemin amacı:
+For now, the purpose of the system is:
 
-- hesap ritmini oturtmak
-- ücretsiz/request tabanlı içerik üretmek
-- güvenli posting pipeline kurmak
-- DM/request triage sistemini test etmek
-- Artist/Dispatcher/Approval akışlarını sağlamlaştırmak
+- establish account rhythm
+- producing free/request-based content
+- Establishing a secure posting pipeline
+- Testing the DM/request triage system
+- Strengthening Artist/Dispatcher/Approval flows
 
-## 2. Commission Signal Davranışı
+## 2. Commission Signal Behavior
 
-Bir kullanıcı fiyat, ödeme, özel sipariş veya ücretli iş sorarsa Manager bunu `COMMISSION_SIGNAL` olarak sınıflandırır.
+If a user asks for price, payment, special order or paid job, Manager classifies it as `COMMISSION_SIGNAL`.
 
-Örnek sinyaller:
+Example signals:
 
 ```text
 How much?
@@ -36,19 +36,19 @@ What are your prices?
 I want to order a character.
 ```
 
-Kural:
+Rule:
 
 ```text
 Commission signal → pending_operator
 ```
 
-Manager, Dispatcher veya Executor kendi başına fiyat, ödeme yöntemi, teslim süresi, lisans veya ticari kullanım sözü vermez.
+Manager, Dispatcher or Executor does not itself promise prices, payment methods, delivery times, licenses or commercial use.
 
-## 3. Auto Reply Sınırı
+## 3. Auto Reply Limit
 
-Basit ve düşük riskli availability cevabı ileride auto olabilir; ancak v0.1 döneminde commission konuşmaları Operator onayı ister.
+The simple and low-risk availability answer may be auto in the future; However, during v0.1, commission conversations require Operator approval.
 
-Varsayılan cevap davranışı:
+Default response behavior:
 
 ```text
 Do not quote price.
@@ -59,35 +59,35 @@ Ask Operator.
 
 ## 4. Operator Gate
 
-Aşağıdaki konular her zaman operator approval ister:
+The following topics always require operator approval:
 
-- fiyat
-- ödeme yöntemi
-- paket
-- teslim tarihi
-- revizyon hakkı
-- ticari kullanım
-- lisans
-- iade/iptal
-- müşteri anlaşmazlığı
-- özel istek sınırları
+- price
+- payment method
+- package
+- delivery date
+- right to revision
+- commercial use
+- license
+- refund/cancellation
+- customer dispute
+- special request limits
 
 ## 5. Future Expansion
 
-Hesap büyüdüğünde bu protokol şu başlıklarla genişletilecektir:
+When the account grows, this protocol will be expanded with the following titles:
 
-- paketler
-- fiyatlandırma
-- örnek brief formu
-- ödeme sonrası üretim akışı
-- revizyon hakkı
-- teslim formatları
-- lisans/kullanım dili
-- iade/iptal yaklaşımı
-- müşteri iletişim şablonları
+- packages
+- pricing
+- sample brief form
+- production flow after payment
+- right to revision
+- delivery formats
+- license/usage language
+- refund/cancellation approach
+- customer communication templates
 - commission queue
 
-## 6. Final Kural
+## 6. Final Rule
 
 ```text
 Until Commission Protocol is fully defined, all paid-work signals stop at Operator Gate.

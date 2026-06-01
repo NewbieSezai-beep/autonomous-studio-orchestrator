@@ -1,108 +1,108 @@
 # Protocol #4 — Caption & Hashtag Protocol
 
-Caption & Hashtag Protocol, Instagram Studio'nun post/story/reel metinlerini ve hashtag kullanımını nasıl yöneteceğini belirler.
+Caption & Hashtag Protocol determines how Instagram Studio manages post/story/reel text and hashtag usage.
 
-Bu protokol Caption/Hashtag ajanı, Manager ve Executor için bağlayıcıdır. Posting Protocol ile birlikte çalışır.
+This protocol is binding for the Caption/Hashtag agent, Manager and Executor. It works with Posting Protocol.
 
-Durum: **v1.0 — kapanış yapılmış aktif protokol**
+Status: **v1.0 — closed active protocol**
 
-## 1. Ana İlke
+## 1. Main Principle
 
-Caption sistemi şu hissi vermelidir:
+The Caption system should feel like this:
 
 ```text
 A quiet artist account, not an engagement farm.
 ```
 
-Amaç; yalın, estetik, İngilizce ağırlıklı, güvenli ve request/commission kapısını açık bırakan bir dil kullanmaktır.
+Purpose: use simple, aesthetic, English-first, safe language that keeps the request/commission door open.
 
-Caption'lar:
+Captions:
 
-- kısa olmalı
-- doğal hissettirmeli
-- abartılı satış dili kullanmamalı
-- clickbait olmamalı
-- aşırı cinselleştirilmiş olmamalı
-- karakteri ve atmosferi taşımalı
-- gerektiğinde DM/request çağrısı yapmalı ama ısrarcı olmamalı
+- should be short
+- should feel natural
+- should not use exaggerated sales language
+- should not be clickbait
+- should not be overly sexualized
+- must convey character and atmosphere
+- should call DM/request when necessary, but should not be insistent
 
-## 2. Dil Politikası
+## 2. Language Policy
 
-### Varsayılan Dil
+### Default Language
 
 ```text
 Default caption language: English
 ```
 
-Instagram Studio global commission kitlesine konuşur. Bu yüzden feed post, reel ve story metinlerinde varsayılan dil İngilizcedir.
+Instagram Studio speaks to the global commission audience. That's why the default language in feed post, reel and story texts is English.
 
-### Türkçe İçerik
+### Turkish Content
 
-Türkçe caption, Türkçe story metni veya Türkçe hashtag nadir kullanılabilir.
+Turkish caption, Turkish story text or Turkish hashtag can rarely be used.
 
-Kural:
+Rule:
 
 ```text
 Any Turkish public caption/story/reel text requires operator approval.
 ```
 
-Türkçe içerik otomatik paylaşılmaz.
+Turkish content is not shared automatically.
 
-### Dil Oranı
+### Language Rate
 
-Genel hedef:
+General goal:
 
 ```text
 English: ~90-95%
 Turkish: rare / operator-approved only
 ```
 
-## 3. Ton ve Stil
+## 3. Tone and Style
 
-Caption tonu:
+Caption tone:
 
-- yalın
-- sakin
-- estetik
-- hafif gizemli olabilir
-- hafif teasing olabilir
-- artist/account dili gibi hissettirmeli
-- çok kurumsal olmamalı
-- çok horny/clickbait olmamalı
+- lean
+- calm
+- aesthetic
+- may be slightly mysterious
+- may be slightly teasing
+- should feel like artist/account language
+- should not be too corporate
+- shouldn't be too horny/clickbait
 
-Kaçınılacak tonlar:
+Tones to avoid:
 
-- “BUY NOW” tarzı agresif satış
-- aşırı emoji
-- pornografik çağrışımlı kelimeler
+- “BUY NOW” style aggressive sales
+- extreme emoji
+- words with pornographic connotations
 - spam CTA
-- her postta aynı DM çağrısı
-- aşırı uzun açıklamalar
+- same DM call on every post
+- overly long descriptions
 
-## 4. Caption Uzunluğu
+## 4. Caption Length
 
-Feed/reel caption için önerilen uzunluk:
-
-```text
-1-2 kısa cümle
-Maksimum: 280 karakter hedefi
-```
-
-Story metinleri daha kısa olmalıdır:
+Recommended length for feed/reel caption:
 
 ```text
-2-8 kelime ideal
+1-2 short sentences
+Maximum target: 280 characters
 ```
 
-Uzun hikaye anlatımı, lore veya karakter açıklaması gerekiyorsa Operator onayı veya ayrı kampanya planı gerekir.
+Story texts should be shorter:
 
-## 5. Caption Kalıpları
+```text
+2-8 words is ideal
+```
 
-Caption ajanı tek bir kalıba sıkışmaz. Aşağıdaki ailelerden seçim yapar.
+If extended storytelling, lore, or character description is required, Operator approval or separate campaign plan is required.
+
+## 5. Caption Patterns
+
+Caption agents are not stuck in a single pattern. Chooses from the following families.
 
 ### A. Minimal Artist Caption
 
-Örnekler:
+Examples:
 
 ```text
 Late night character study.
@@ -114,7 +114,7 @@ Soft light, sharp attitude.
 
 ### B. Request-Oriented Caption
 
-Örnekler:
+Examples:
 
 ```text
 Drop a character idea for the next one.
@@ -126,9 +126,9 @@ Next request slot is open.
 
 ### C. Soft Commission Signal
 
-Commission çağrısı yapılabilir ama agresif olmamalıdır.
+Commission calls can be made but should not be aggressive.
 
-Örnekler:
+Examples:
 
 ```text
 Character commissions are open.
@@ -137,11 +137,11 @@ Open for a few custom requests this week.
 Want one in this style? Send a brief.
 ```
 
-Fiyat, ödeme, teslim tarihi, lisans veya ciddi müşteri konuşması içeren metinler Operator onayı ister.
+Texts containing price, payment, delivery date, license or serious customer speech require Operator approval.
 
 ### D. Mood / Atmosphere Caption
 
-Örnekler:
+Examples:
 
 ```text
 Neon rain kind of night.
@@ -152,7 +152,7 @@ The kind of character who walks in after midnight.
 
 ### E. Character Prompt Caption
 
-Örnekler:
+Examples:
 
 ```text
 Would you pick her for your party?
@@ -161,57 +161,57 @@ What class would she be?
 Name her.
 ```
 
-Bu CTA'lar kullanılabilir ancak aynı tip soru üst üste tekrar edilmemelidir.
+These CTAs can be used, but the same type of question should not be repeated over and over.
 
-## 6. Yasak / Riskli Caption Dili
+## 6. Forbidden / Risky Caption Language
 
-Aşağıdaki dil public caption/story/reel metinlerinde kullanılmaz veya güvenli alternatife çevrilir:
+The following language is not used in public caption/story/reel text or is converted to a safe alternative:
 
 - explicit sexual language
 - pornographic framing
-- “uncensored”, “nude”, “naked” vb.
-- genital veya meme ucu odaklı ifadeler
-- aşırı clickbait erotik çağrı
-- yaş belirsiz/schoolgirl sexualization iması
-- gerçek kişi cinselleştirme
-- platformu kandırma/bypass dili
-- nefret, doxxing, şiddet veya taciz çağrısı
+- “uncensored”, “nude”, “naked” etc.
+- genital or nipple focused expressions
+- extreme clickbait erotic call
+- age indeterminate/implied schoolgirl sexualization
+- real person sexualization
+- platform cheating/bypass language
+- calls for hate, doxxing, violence or harassment
 
-CSP ile çelişen caption yayınlanmaz.
+Captions that conflict with CSP will not be published.
 
-## 7. Body Descriptor Caption Kuralı
+## 7. Body Descriptor Caption Rule
 
-CSP'deki body-shape descriptor yaklaşımı caption tarafında da geçerlidir.
+The body-shape descriptor approach in CSP is also valid on the caption side.
 
-`curvy`, `thick thighs`, `hourglass figure`, `busty` gibi genel vücut tipi tanımları tek başına hard-ban değildir.
+General body type definitions such as 'curvy', 'thick thighs', 'hourglass figure', 'busty' are not hard-bans on their own.
 
-Ancak public caption içinde bu ifadeler sık, kaba veya cinsel çağrışımı yüksek şekilde kullanılmamalıdır.
+However, these expressions should not be used frequently, vulgarly or with a highly sexual connotation in public captions.
 
-Tercih edilen yaklaşım:
+Preferred approach:
 
 ```text
-Prompt içinde body-shape descriptor kullanılabilir.
-Public caption'da ise daha estetik/örtük dil tercih edilir.
+Body-shape descriptors may be used inside the prompt.
+Public captions should prefer more aesthetic and implicit language.
 ```
 
-Örnek:
+Example:
 
 ```text
 Prompt: curvy character, wide hips, thick thighs
 Caption: Soft light, sharp attitude.
 ```
 
-## 8. CTA Kullanım Kuralları
+## 8. CTA Usage Rules
 
-CTA kullanılabilir ama her post satış çağrısı gibi görünmemelidir.
+CTA can be used but not every post should look like a sales call.
 
-### CTA Frekansı
+### CTA Frequency
 
 ```text
-Her 3-4 posttan en fazla 1 tanesi net DM/request CTA içermeli.
+At most 1 out of every 3-4 posts should contain a clear DM/request CTA.
 ```
 
-### Güvenli CTA Örnekleri
+### Safe CTA Examples
 
 ```text
 Drop a character idea.
@@ -220,22 +220,22 @@ What should I draw next?
 Send a brief if you want one in this style.
 ```
 
-### Onay Gerektiren CTA'lar
+### CTAs Requiring Approval
 
-Aşağıdaki CTA türleri Operator onayı ister:
+The following CTA types require Operator approval:
 
-- fiyat/ödeme geçenler
-- indirim/kampanya duyurusu
-- teslim süresi vaadi
-- sınırlı kontenjan baskısı
-- Türkçe CTA
-- commission sözleşmesi/lisans ima eden metin
+- price/payment passholders
+- discount/campaign announcement
+- delivery time promise
+- limited quantity printing
+- Turkish CTA
+- Text implying commission agreement/license
 
-## 9. Hashtag Ana İlkeleri
+## 9. Hashtag Guidelines
 
-Hashtag sistemi görünürlük için kullanılır ama spam gibi davranmaz.
+The hashtag system is used for visibility but does not act like spam.
 
-Kural:
+Rule:
 
 ```text
 Default hashtag count: 8-15
@@ -243,13 +243,13 @@ Maximum: 18
 Avoid 25-30 hashtag dumps.
 ```
 
-Her postta aynı hashtag seti kullanılmaz.
+The same set of hashtags is not used in every post.
 
-Hashtagler İngilizce ağırlıklı olur. Türkçe hashtag nadir ve Operator onaylıdır.
+Hashtags are predominantly in English. Turkish hashtags are rare and Operator approved.
 
-## 10. Hashtag Havuzları
+## 10. Hashtag Pools
 
-Caption/Hashtag ajanı post tipine göre havuzlardan karışım yapar.
+Caption/Hashtag agent mixes from pools according to post type.
 
 ### General AI / Digital Art
 
@@ -289,7 +289,7 @@ Caption/Hashtag ajanı post tipine göre havuzlardan karışım yapar.
 #requestart
 ```
 
-Bu havuz dikkatli kullanılır; her postta commission hashtag basılmaz.
+This pool is used with caution; Commission hashtags are not printed in every post.
 
 ### Mood / Genre
 
@@ -304,32 +304,32 @@ Bu havuz dikkatli kullanılır; her postta commission hashtag basılmaz.
 #pinupart
 ```
 
-`#pinupart` kullanılabilir ama CSP L2 sınırında dikkatli olunmalıdır.
+`#pinupart` can be used, but care must be taken at the CSP L2 border.
 
-## 11. Riskli / Yasak Hashtagler
+## 11. Risky / Forbidden Hashtags
 
-Aşağıdaki hashtag tipleri kullanılmaz:
+The following types of hashtags are not used:
 
-- explicit NSFW / porn hashtagleri
-- nude / naked / uncensored çağrışımları
-- genital veya meme ucu odaklı hashtagler
-- underage/schoolgirl sexualization çağrışımları
-- real-person sexualization hashtagleri
-- banned/trending spam hashtagleri
-- platform policy riski yüksek etiketler
-- nefret, taciz veya illegal içerik etiketleri
+- explicit NSFW / porn hashtags
+- nude / naked / uncensored connotations
+- genital or nipple focused hashtags
+- underage/schoolgirl sexualization connotations
+- real-person sexualization hashtags
+- banned/trending spam hashtags
+- tags with high platform policy risk
+- hate, harassment or illegal content labels
 
-Hashtag güvenliği şüpheliyse kullanılmaz.
+If hashtag security is questionable, it is not used.
 
 ```text
 When unsure, drop the hashtag.
 ```
 
-## 12. Hashtag Rotasyonu
+## 12. Hashtag Rotation
 
-Aynı hashtag dizisi üst üste kullanılmaz.
+The same set of hashtags should not be used repeatedly.
 
-Minimum rotasyon kuralları:
+Minimum rotation rules:
 
 ```text
 Do not reuse the exact same hashtag set within 7 days.
@@ -337,31 +337,31 @@ Do not use more than 50% identical hashtags in back-to-back feed posts.
 Do not use commission hashtags in every post.
 ```
 
-Executor veya Caption/Hashtag ajanı son postların hashtaglerini kontrol etmelidir.
+Executor or Caption/Hashtag agent should check the hashtags of recent posts.
 
-## 13. Caption Rotasyonu
+## 13. Caption Rotation
 
-Aynı caption yapısı üst üste kullanılmaz.
+The same caption structure cannot be used repeatedly.
 
-Örnek tekrar riskleri:
+Example repeat risks:
 
-- her postta “DMs are open” demek
-- her postta “What should I draw next?” sormak
-- her postta aynı mood cümlesini kullanmak
-- her postta commission çağrısı yapmak
+- Saying "DMs are open" in every post
+- in every post “What should I draw next?” ask
+- using the same mood sentence in every post
+- call for commission in every post
 
-Kural:
+Rule:
 
 ```text
 same_caption_family back-to-back → rewrite
 same_cta_family within last 3 posts → avoid unless Operator approved
 ```
 
-## 14. Story Metinleri
+## 14. Story Texts
 
-Story dili daha kısa ve gündelik olabilir ama yine İngilizce varsayılandır.
+Story language may be shorter and more casual, but English is still the default.
 
-Safe story örnekleri:
+Safe story examples:
 
 ```text
 Work in progress
@@ -373,13 +373,13 @@ Posted
 Which vibe next?
 ```
 
-Türkçe story metni Operator onayı ister.
+Turkish story text requires Operator approval.
 
-## 15. Reel Caption Kuralları
+## 15. Reel Caption Rules
 
-Reel caption'ları kısa olmalı ve görseli boğmamalıdır.
+Reel captions should be short and should not overwhelm the image.
 
-Örnekler:
+Examples:
 
 ```text
 Character concept in motion.
@@ -388,13 +388,13 @@ Neon mood tonight.
 From brief to character.
 ```
 
-Reel için agresif trend/clickbait dili kullanılmaz.
+Aggressive trend/clickbait language is not used for reel.
 
-## 16. Commission Metni Güvenlik Kapısı
+## 16. Commission Text Security Gate
 
-Commission ile ilgili metinler üç seviyeye ayrılır.
+Texts about Commission are divided into three levels.
 
-### Soft Signal — Auto olabilir
+### Soft Signal — Auto-Eligible
 
 ```text
 Character commissions are open.
@@ -412,11 +412,11 @@ Commercial rights included...
 
 ### Contract / Dispute / Refund — Operator Approval Required
 
-Her türlü iade, lisans, kullanım hakkı, revizyon, sözleşme veya müşteri anlaşmazlığı metni Operator onayı ister.
+Any return, license, right of use, revision, contract or customer dispute text requires Operator approval.
 
 ## 17. Output Format
 
-Caption/Hashtag ajanı çıktıyı JQP içine şu formatta ekler:
+The Caption/Hashtag agent adds the output to JQP in the following format:
 
 ```json
 "text_content": {
@@ -434,7 +434,7 @@ Caption/Hashtag ajanı çıktıyı JQP içine şu formatta ekler:
 
 ## 18. Executor Pre-flight
 
-Executor public paylaşım öncesinde şunları kontrol eder:
+Executor checks the following before public sharing:
 
 ```text
 caption exists
@@ -443,17 +443,17 @@ Turkish text has operator approval
 caption safety passed
 hashtags safety passed
 hashtag count within limit
-caption/hashtag rotation passed
+caption/hashtagtag rotation passed
 commission/business terms approved if present
 CSP and Posting Protocol do not block publish
 ```
 
-Bu kontrollerden biri başarısızsa post atılmaz.
+If one of these checks fails, the post will not be posted.
 
-## 19. Final Kural
+## 19. Final Rule
 
 ```text
 Short, clean, English-first, non-desperate.
 ```
 
-Şüphede kalınırsa caption sadeleştirilir, hashtag azaltılır veya Operator onayı istenir.
+If in doubt, the caption is simplified, the hashtag is reduced, or Operator approval is requested.

@@ -1,12 +1,12 @@
 # Protocol #8 — Kernel Implementation Plan
 
-Kernel Implementation Plan, `DISPATCHER_KERNEL_PROTOCOL.md` içindeki Vesper OS / Dispatcher Kernel kurallarının Python tarafında nasıl modüllere ayrılacağını ve MVP olarak nasıl ayağa kaldırılacağını tanımlar.
+Kernel Implementation Plan defines how to separate the Vesper OS / Dispatcher Kernel rules in `DISPATCHER_KERNEL_PROTOCOL.md` into modules on the Python side and stand them up as an MVP.
 
-Bu dosya policy değil, implementation roadmap'tir. Kernel'in anayasal kuralları için `DISPATCHER_KERNEL_PROTOCOL.md` esas alınır.
+This file is not policy, it is implementation roadmap. Kernel's constitutional rules are based on `DISPATCHER_KERNEL_PROTOCOL.md`.
 
-Durum: **v0.1 — MVP iskeleti oluşturuldu**
+Status: **v0.1 — MVP skeleton created**
 
-## 1. Ana İlke
+## 1. Main Principle
 
 ```text
 Markdown protocols define the law.
@@ -15,9 +15,9 @@ Queue JSON files are the filesystem database.
 Agents are workers, not state owners.
 ```
 
-Python Kernel'in ilk hedefi tam otomasyon değil; güvenli state geçişi, dosya bütünlüğü, kaynak farkındalığı ve audit trail sağlamaktır.
+The initial goal of the Python Kernel is not full automation; to ensure secure state transition, file integrity, source awareness and audit trail.
 
-## 2. Hedef Dosya Yapısı
+## 2. Target File Structure
 
 ```text
 instagram_studio/
@@ -74,58 +74,58 @@ instagram_studio/
 
 Bootstrapping script.
 
-Görevleri:
+Duties:
 
-- queue klasörlerini oluşturur
-- log klasörlerini oluşturur
-- dispatcher package iskeletini doğrular
-- smoke test için örnek config/path kontrolü yapar
+- creates queue folders
+- creates log folders
+- verifies dispatcher package skeleton
+- Smoke checks sample config/path for testing
 
 ### `agent_loop.py`
 
-Ana heartbeat loop.
+Main heartbeat loop.
 
-Görevleri:
+Duties:
 
-- belirli aralıklarla Dispatcher tick çalıştırır
-- ileride watchdog tabanlı event loop'a evrilebilir
-- şimdilik filesystem polling yapabilir
+- Runs Dispatcher ticks at regular intervals
+- may evolve into a watchdog-based event loop in the future
+- can do filesystem polling for now
 
 ### `dispatcher/config.py`
 
-Merkezi path ve threshold ayarları.
+Central path and threshold settings.
 
-İçerir:
+Includes:
 
 - `BASE_DIR`
 - `QUEUE_DIR`
 - `LOG_DIR`
-- queue state listesi
-- Resource Guard thresholdları
-- watchdog timeoutları
+- queue state list
+- Resource Guard thresholds
+- watchdog timeouts
 
 ### `dispatcher/kernel.py`
 
-Dispatcher'ın merkezi karar motoru.
+Dispatcher's central decision engine.
 
-Görevleri:
+Duties:
 
-- next job seçer
-- lock alır
-- validate eder
-- fingerprint kontrol eder
-- Resource Guard çalıştırır
-- state transition uygular
-- route kararını verir
-- audit event yazar
+- selects next job
+- takes lock
+- validates
+- fingerprint checks
+- Runs Resource Guard
+- implements state transition
+- decides the route
+- audit event writer
 
-Kernel sanat üretmez, caption yazmaz, DM göndermez ve public post atmaz.
+Kernel does not produce art, does not write captions, does not send DMs and does not make public posts.
 
 ### `dispatcher/state_machine.py`
 
-Geçerli state transition kuralları.
+Valid state transition rules.
 
-Örnek:
+Example:
 
 ```text
 incoming → pending
@@ -135,13 +135,13 @@ generated → safety_check
 ready → scheduled / posting / needs_approval
 ```
 
-Geçersiz geçişler quarantine veya needs_review sinyali üretir.
+Invalid transitions generate a quarantine or needs_review signal.
 
 ### `dispatcher/router.py`
 
-State + payload + protocol sonuçlarına göre next action seçer.
+It selects the next action according to the results of state + payload + protocol.
 
-Örnek actionlar:
+Example actions:
 
 ```text
 run_manager_triage
@@ -153,26 +153,26 @@ run_executor_post
 archive_job
 ```
 
-MVP'de actionlar placeholder olabilir; state güvenliği önceliklidir.
+In the MVP, actions may be placeholders; state safety is the priority.
 
 ### `dispatcher/resource_guard.py`
 
-Donanım koruyucu.
+Hardware protector.
 
-Görevleri:
+Duties:
 
-- `nvidia-smi` ile VRAM kullanımını okur
-- `psutil` varsa CPU/RAM yükünü okur
-- oyun/ağır workload processlerini koklar
-- `OK`, `THROTTLED`, `BLOCKED`, `UNKNOWN` kararı üretir
+- Reads VRAM usage with `nvidia-smi`
+- `psutil` reads CPU/RAM load if present
+- sniffs game/heavy workload processes
+- Generates decision `OK`, `THROTTLED`, `BLOCKED`, `UNKNOWN`
 
-Kritik kural:
+Critical rule:
 
 ```text
-Operator oyun oynuyorsa veya VRAM düşükse Artist generation başlamaz.
+If the Operator is gaming or VRAM is low, Artist generation does not start.
 ```
 
-Örnek ağır process sinyalleri:
+Example heavy trading signals:
 
 ```text
 TheBazaar.exe
@@ -187,41 +187,41 @@ unity
 
 ### `dispatcher/locks.py`
 
-OS-level locking ve atomic write/move.
+OS-level locking and atomic write/move.
 
-Görevleri:
+Duties:
 
-- `.lock` dosyası oluşturur
-- Linux `fcntl.flock()` ile exclusive lock alır
-- `.tmp` dosyaya yazar
-- aynı filesystem içinde atomic rename uygular
-- cross-filesystem move için checksum verify yolu sağlar
+- Creates `.lock` file
+- Linux gets exclusive lock with `fcntl.flock()`
+- Writes to `.tmp` file
+- implements atomic rename within the same filesystem
+- Provides way to verify checksum for cross-filesystem move
 
 ### `dispatcher/validators.py`
 
-Schema, security ve consistency validation.
+Schema, security and consistency validation.
 
-Görevleri:
+Duties:
 
-- job JSON temel alanlarını kontrol eder
-- injection/security suspect pattern arar
-- approval/safety tutarsızlıklarını yakalar
-- validation sonucu döndürür
+- job checks JSON base fields
+- looks for injection/security suspect pattern
+- Catches approval/safety inconsistencies
+- returns validation result
 
-MVP'de dependency azaltmak için stdlib validation kullanılabilir. İleride `jsonschema` veya `pydantic` eklenebilir.
+Stdlib validation can be used to reduce dependency in MVP. `jsonschema` or `pydantic` can be added in the future.
 
 ### `dispatcher/approval.py`
 
-Approval signing ve verification modülü.
+Approval signing and verification module.
 
-Görevleri:
+Duties:
 
-- `APPROVAL_SIGNING_SECRET` env var veya local secret file üzerinden HMAC secret yükler
-- secret yoksa güvenli local secret üretir
-- approval payload'ını canonical hale getirir
-- HMAC-SHA256 signature üretir
-- approval signature doğrular
-- expiry, fingerprint ve status kontrolleri yapar
+- `APPROVAL_SIGNING_SECRET` installs HMAC secret via env var or local secret file
+- If there is no secret, it generates a secure local secret
+- makes approval payload canonical
+- Generates HMAC-SHA256 signature
+- signature approval verifies
+- Performs expiry, fingerprint and status checks
 
 Secret path:
 
@@ -229,23 +229,23 @@ Secret path:
 ~/.config/instagram-studio/secrets/instagram_studio_approval_signing_secret
 ```
 
-Not:
+Note:
 
 ```text
-Secret project/media mount içinde tutulmaz; chmod desteklenmeyen mountlarda permission zayıflığı olabilir.
+Secrets are not kept inside the project/media mount; mounts without chmod support may have weak permissions.
 ```
 
 ### `dispatcher/fingerprint.py`
 
-Job imzası üretir.
+Generates job signature.
 
-Kural:
+Rule:
 
-- timestamp, job_id, attempt_count gibi değişken alanlar hash'e girmez
-- sanitize edilmiş öz alanlar normalize edilir
-- SHA-256 üretilir
+- Variable fields such as timestamp, job_id, attempt_count are not included in the hash
+- sanitized core areas are normalized
+- SHA-256 is generated
 
-Hash input adayları:
+Hash input candidates:
 
 ```text
 sanitized_brief
@@ -259,17 +259,17 @@ intended_action
 
 External action layer governed by `EXECUTOR_PROTOCOL.md`.
 
-Görevleri:
+Duties:
 
-- DM inbox okuma ve DM reply akışlarını adapter arkasına almak
-- public post/story/reel publish işlemlerini Kernel/Approval/Posting guardrail'lerine bağlamak
-- primary autonomous Instagram adapter'ı risk-gated çalıştırmak
-- browser fallback'i sadece explicit risk/failover durumlarında kullanmak
-- Graph API'yi optional düşük-risk kanal olarak desteklemek
-- manual export package'ı product path değil safe-mode olarak tutmak
-- challenge/warning/rate-limit durumlarında fail-closed + incident escalation yapmak
+- Taking DM inbox reading and DM reply flows behind the adapter
+- Connecting public post/story/reel publish operations to Kernel/Approval/Posting guardrails
+- running the primary autonomous Instagram adapter risk-gated
+- use browser fallback only in explicit risk/failover situations
+- Supporting Graph API as an optional low-risk channel
+- Keeping the manual export package as safe-mode, not product path
+- Fail-closed + incident escalation in challenge/warning/rate-limit situations
 
-Kritik ürün kararı:
+Critical product decision:
 
 ```text
 The studio vision is autonomy. Manual export is safe-mode, not the default architecture.
@@ -279,9 +279,9 @@ The studio vision is autonomy. Manual export is safe-mode, not the default archi
 
 Audit trail.
 
-Debug log değil, denetim izi üretir.
+Debug produces an audit trail, not a log.
 
-Event tipleri:
+Event types:
 
 ```text
 state_transition
@@ -300,25 +300,25 @@ public_action_denied
 
 ### `dispatcher/watchdog.py`
 
-Uzun süren/stuck işleri tespit eder.
+Detects long running/stuck jobs.
 
-MVP'de timeout kontrolü sağlar; ileride gerçek heartbeat eventleriyle genişletilir.
+Provides timeout control in MVP; It will be expanded with real heartbeat events in the future.
 
 ## 4. MVP Boot Sequence
 
 ### Step 1 — Filesystem Database
 
-`setup.py` çalışır:
+`setup.py` runs:
 
 ```text
-queue/* klasörleri oluşturulur
-logs/audit ve logs/runtime oluşturulur
-dispatcher package doğrulanır
+queue/* folders are created
+logs/audit and logs/runtime are created
+dispatcher package is verified
 ```
 
 ### Step 2 — Safe Move
 
-`locks.py + state_machine.py` ile temel hareket:
+Basic movement with `locks.py + state_machine.py`:
 
 ```text
 incoming/job.json
@@ -341,7 +341,7 @@ while true:
 
 ### Step 4 — Resource-Aware Dispatch
 
-Artist generation route edilmeden önce:
+Before routing artist generation:
 
 ```text
 resource_guard.check()
@@ -353,39 +353,39 @@ UNKNOWN → needs_review or conservative defer
 
 ## 5. MVP Safety Boundaries
 
-MVP Kernel şunları yapabilir:
+MVP Kernel can:
 
-- queue klasörü kurmak
-- job JSON okumak/yazmak
-- state transition yapmak
-- lock almak
-- audit log yazmak
-- duplicate/fingerprint kontrol etmek
-- approval HMAC signature üretmek/doğrulamak
-- resource guard kararı vermek
-- quarantine'a taşımak
+- set up queue folder
+- job read/write JSON
+- make a state transition
+- get lock
+- write audit log
+- checking duplicate/fingerprint
+- generate/verify approval HMAC signature
+- making resource guard decisions
+- move to quarantine
 
-MVP Kernel şunları yapmaz:
+MVP Kernel does not:
 
-- Instagram'a post atmaz
-- DM göndermez
-- Auto1111'i otomatik zorla başlatmaz
-- Operator'nin oyunlarını kapatmaz
-- OpenClaw/Gateway restart yapmaz
-- approval bypass yapmaz
+- Does not post on Instagram
+- Does not send DMs
+- Does not auto force start Auto1111
+- Does not close Operator's games
+- OpenClaw/Gateway does not restart
+- Does not bypass approval
 
 ## 6. First Useful Tick
 
-İlk çalışan sürüm için hedef:
+Target for first working version:
 
 ```text
-incoming klasöründeki valid job → pending'e güvenli taşınır.
-attack/suspicious job → quarantine'a taşınır.
-duplicate job → archived veya quarantine'a alınır.
-her şey audit log'a yazılır.
+valid job in incoming folder → safely moved to pending.
+attack/suspicious job → moved to quarantine.
+duplicate job → archived or moved to quarantine.
+everything is written to the audit log.
 ```
 
-Bu başarıldığında Kernel'in kalbi atmaya başlamış sayılır.
+When this is achieved, the Kernel's heart is considered to have started beating.
 
 ## 7. Final Rule
 
