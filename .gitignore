@@ -1,0 +1,46 @@
+# Secrets / credentials — never commit autonomy keys
+secrets/
+.secrets/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*token*
+*secret*
+*credential*
+
+# Runtime user data / queue artifacts — keep completely out of git
+queue/
+logs/
+*.log
+*.jsonl
+*.db
+*.db-shm
+*.db-wal
+
+# Python/runtime caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Temp / lock artifacts
+*.tmp
+*.lock
+*.swp
+.DS_Store
+
+# Local media outputs can be large/private
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.mp4
+*.mov
+*.wav
+*.mp3

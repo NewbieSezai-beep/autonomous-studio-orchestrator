@@ -1,0 +1,4 @@
+instagrapi==2.5.15
+playwright==1.57.0
+fastapi==0.115.6
+uvicorn==0.32.1
