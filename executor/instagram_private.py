@@ -151,12 +151,7 @@ def _safe_text(value: Any) -> str | None:
 
 
 class InstagramPrivateAdapter:
-    """Primary autonomous Instagram adapter shell.
-
-    This module is credential-safe by default: no username/password/session is
-    stored in the repo, no login happens at import time, and write actions are
-    still intentionally disabled until the read-only binding phase passes.
-    """
+    'Primary autonomous Instagram adapter shell.\n\n    This module is credential-safe by default: no username/password/session is\n    stored in the repo, no login happens at import time, and write actions are\n    still intentionally disabled until the read-only binding phase passes.'
 
     provider = "instagram_private"
 
@@ -183,10 +178,7 @@ class InstagramPrivateAdapter:
         return cls(credentials=load_credentials(env_file=env_file), client_factory=client_factory)
 
     def _challenge_code_handler(self, username: str, choice: Any = None) -> str | None:
-        """Return a one-time challenge code from env/file without echoing secrets.
-
-        The file is deleted after a code is read so stale codes are not reused.
-        """
+        'Return a one-time challenge code from env/file without echoing secrets.\n\n        The file is deleted after a code is read so stale codes are not reused.'
         env_code = os.environ.get(CHALLENGE_CODE_ENV, "").strip()
         if env_code:
             return env_code
@@ -205,15 +197,7 @@ class InstagramPrivateAdapter:
             time.sleep(2)
 
     def bind_readonly(self) -> None:
-        """Bind a client session for read-only checks.
-
-        Preference order:
-        1. Existing session file.
-        2. Username/password login, then save session.
-
-        Real credentials will be supplied later by Operator. Until then this raises
-        a clear missing/dependency error and does not contact Instagram.
-        """
+        'Bind a client session for read-only checks.\n\n        Preference order:\n        1. Existing session file.\n        2. Username/password login, then save session.\n\n        Real credentials will be supplied later by Operator. Until then this raises\n        a clear missing/dependency error and does not contact Instagram.'
         if self._bound:
             return
         if self.credentials is None:

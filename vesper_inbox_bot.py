@@ -24,38 +24,19 @@ JOB_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
 MAX_MESSAGE_CHARS = 3900
 NATURAL_APPROVAL_WORDS = {
     "approve",
-    "onayla",
-    "onaylıyorum",
-    "onayliyorum",
-    "kabul",
     "reject",
-    "red",
-    "reddet",
-    "reddediyorum",
-    "iptal",
+    "cancel",
 }
 NATURAL_COMMAND_WORDS = {
-    "bak",
-    "bekleyen",
-    "durum",
-    "goster",
-    "göster",
+    "pending",
+    "approval",
+    "approvals",
+    "status",
+    "show",
     "health",
     "help",
     "inbox",
-    "incele",
-    "komutlar",
-    "liste",
     "list",
-    "onaylar",
-    "onayları",
-    "onaylari",
-    "saglik",
-    "sağlık",
-    "show",
-    "status",
-    "yardim",
-    "yardım",
 }
 
 
@@ -174,19 +155,19 @@ def handle_natural_language(text: str) -> str | None:
     if not normalized:
         return help_text()
 
-    tokens = set(re.findall(r"[\wğüşöçıİĞÜŞÖÇ]+", normalized, flags=re.UNICODE))
+    tokens = set(re.findall(r"\w+", normalized, flags=re.UNICODE))
     has_approval_word = bool(tokens & NATURAL_APPROVAL_WORDS)
-    asks_to_show = any(word in tokens for word in {"göster", "goster", "bak", "incele", "show"})
-    asks_for_inbox = any(word in tokens for word in {"inbox", "onaylar", "onayları", "onaylari", "bekleyen", "liste", "list"})
-    asks_for_status = any(word in tokens for word in {"status", "durum", "sağlık", "saglik", "health"})
-    asks_for_help = any(word in tokens for word in {"help", "yardım", "yardim", "komutlar"})
+    asks_to_show = "show" in tokens
+    asks_for_inbox = any(word in tokens for word in {"inbox", "approval", "approvals", "pending", "list"})
+    asks_for_status = any(word in tokens for word in {"status", "health"})
+    asks_for_help = "help" in tokens
 
     if has_approval_word:
         return (
-            "Güvenlik için doğal dille onay/red almıyorum.\n"
-            "Lütfen açık komut kullan:\n"
+            "For safety, do not accept approval/rejection in natural language.\n"
+            "Use an explicit command:\n"
             "/approve JOB_ID\n"
-            "/reject JOB_ID sebep"
+            "/reject JOB_ID reason"
         )
     if asks_for_help:
         return help_text()
@@ -208,7 +189,7 @@ def handle_natural_language(text: str) -> str | None:
         if asks_for_inbox:
             code, out = run_vesperctl(["approvals"])
             return out if code == 0 else f"vesperctl failed:\n{out}"
-        return "Hangi işi göstereyim? Örnek: /show JOB_ID"
+        return "Which job should I show? Example: /show JOB_ID"
     if asks_for_inbox:
         code, out = run_vesperctl(["approvals"])
         return out if code == 0 else f"vesperctl failed:\n{out}"
@@ -283,7 +264,7 @@ def help_text() -> str:
             "/help - show this help",
             "",
             "Natural language (read-only):",
-            "inbox göster / bekleyen onaylar / durum / yardım / JOB_ID göster",
+            'show inbox / pending approvals / status / help / show JOB_ID',
             "Approvals and rejections require explicit /approve or /reject commands.",
         ]
     )

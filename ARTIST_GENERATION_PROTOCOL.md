@@ -447,10 +447,10 @@ Order:
 ```text
 1. reduce batch size
 2. reduce resolution
-3. hand ADetailer pass'i kapat or sonraya al
-4. backup sampler/steps kullan
+3. disable the hand ADetailer pass or defer it
+4. use fallback sampler/steps
 5. use medvram/xformers only if the backend profile allows it
-6. process/service restart gerekiyorsa operator approval iste
+6. request operator approval if a process/service restart is required
 ```
 
 Artist does not arbitrarily restart the backend, change system settings, or run non-security commands.

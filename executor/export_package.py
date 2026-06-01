@@ -11,11 +11,7 @@ from .interface import ExecutorResult, ExternalAction, ExternalActionType
 
 
 def create_export_package(job: dict, *, export_dir: Path) -> ExecutorResult:
-    """Create a manual safe-mode package for one ready job.
-
-    This is not the default product path. It exists for safe_halt, incidents,
-    login challenges, or explicit operator manual mode.
-    """
+    'Create a manual safe-mode package for one ready job.\n\n    This is not the default product path. It exists for safe_halt, incidents,\n    login challenges, or explicit operator manual mode.'
     job_id = str(job.get("job_id") or job.get("id") or "unknown-job")
     package_dir = export_dir / job_id
     package_dir.mkdir(parents=True, exist_ok=True)

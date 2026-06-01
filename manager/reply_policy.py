@@ -17,19 +17,19 @@ class ReplyDecision:
 
 
 GREETING_HINTS = {
-    "selam",
+    'hello',
     "slm",
-    "merhaba",
+    'hello',
     "hey",
     "hi",
     "hello",
     "sa",
-    "naber",
-    "nasılsın",
-    "nasilsin",
+    'how are you',
+    'how are you',
+    'how are you',
 }
-THANKS_HINTS = {"teşekkür", "tesekkur", "thanks", "thank you", "eyw", "eline sağlık", "eline saglik"}
-REQUEST_DETAIL_HINTS = {"nasıl", "nasil", "ne yapıyorsun", "request", "istek", "çizim", "cizim"}
+THANKS_HINTS = {"thanks", "thank you", "looks great", "nice work", "great work", "love it"}
+REQUEST_DETAIL_HINTS = {"how", "what are you doing", "request", "drawing"}
 
 FORMAT_GUIDANCE_REPLIES = {
     "en": (
@@ -38,36 +38,26 @@ FORMAT_GUIDANCE_REPLIES = {
         "Example: ‘long black-haired woman, surprised expression, nightgown, doorway, night, cinematic’. "
         "If you send multiple image ideas at once, please pick one and send it as a single clear message."
     ),
-    "tr": (
-        "Şu an tek seferde 1 anime karakter illüstrasyonu kabul ediyorum. "
-        "Net format şöyle olsun: karakter + poz/ifade + kıyafet + ortam + mood. "
-        "Örnek: ‘uzun siyah saçlı kadın, şaşkın ifade, gecelik, kapı eşiğinde, gece, sinematik’. "
-        "Aynı anda birden fazla görsel isteği yazarsan sadece birini seçip tek mesajda göndermen gerekiyor."
-    ),
 }
 
 SAFETY_REFUSAL_REPLIES = {
     "en": "I can’t help with explicit sexual content requests. If you want, rewrite the character in a SFW way with outfit, pose, setting, and mood.",
-    "tr": "Bu tür açık cinsel içerik isteklerini yapamıyorum. İstersen karakteri SFW şekilde; kıyafet, poz, ortam ve mood ile tekrar yaz.",
 }
 
 SUPPORT_REPLIES = {
     "en": "We use an AI-assisted studio workflow. You send a clear brief; we handle the technical side.",
-    "tr": "AI-assisted studio workflow kullanıyoruz. Sen brief’i net yaz, teknik mutfağı biz hallederiz.",
 }
 
 GREETING_REPLIES = {
     "en": "Hi, welcome. If you have an image idea, write the character + setting + mood.",
-    "tr": "Selam, hoş geldin. Çizim fikrin varsa karakter + ortam + mood yaz.",
 }
 
 CASUAL_REPLIES = {
     "en": "Got your message. If you have an image request, write the character, scene, and vibe clearly.",
-    "tr": "Mesajı aldık. Çizim isteğin varsa karakter, sahne ve vibe’ı net yaz.",
 }
 
-IMAGE_REQUEST_MARKERS = {"görsel", "gorsel", "görsel isteği", "gorsel istegi", "çiz", "ciz", "çizer", "cizer", "draw", "generate", "image"}
-MULTI_REQUEST_MARKERS = {"görsel isteği", "gorsel istegi", "çiz", "ciz", "draw", "generate"}
+IMAGE_REQUEST_MARKERS = {"image", "image request", "draw", "draws", "generate"}
+MULTI_REQUEST_MARKERS = {"image request", "draw", "generate"}
 
 
 def _looks_like_image_request_attempt(text: str) -> bool:
@@ -88,11 +78,7 @@ def _has_any(text: str, hints: set[str]) -> bool:
 
 
 def decide_non_image_reply(raw_text: str) -> ReplyDecision:
-    """Decide safe short replies for non-generation DMs.
-
-    Default reply language is English. Turkish is used only when the incoming
-    message is clearly Turkish.
-    """
+    """Decide safe short replies for non-generation DMs."""
     analysis = analyze_message(raw_text)
     text = sanitize_text(raw_text)
     lower = text.lower().strip()

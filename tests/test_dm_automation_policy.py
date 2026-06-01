@@ -15,10 +15,10 @@ class DMAutomationPolicyTests(unittest.TestCase):
     def test_buffer_merges_recent_requester_messages(self) -> None:
         now = datetime(2026, 5, 10, 14, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
         messages = [
-            DMMessage("Selam", "user-1", "m1", now - timedelta(minutes=4)),
-            DMMessage("kırmızı deri ceketli", "user-1", "m2", now - timedelta(minutes=3)),
-            DMMessage("kısa beyaz saçlı", "user-1", "m3", now - timedelta(minutes=2)),
-            DMMessage("Tokyo sokağında çizer misin?", "user-1", "m4", now - timedelta(minutes=1)),
+            DMMessage('Hello', "user-1", "m1", now - timedelta(minutes=4)),
+            DMMessage('red leather jacket', "user-1", "m2", now - timedelta(minutes=3)),
+            DMMessage('short white hair', "user-1", "m3", now - timedelta(minutes=2)),
+            DMMessage('Can you draw on Tokyo street?', "user-1", "m4", now - timedelta(minutes=1)),
         ]
 
         buffered = build_dm_buffer(messages, requester_id="user-1", now=now)
@@ -26,8 +26,8 @@ class DMAutomationPolicyTests(unittest.TestCase):
         self.assertIsNotNone(buffered)
         assert buffered is not None
         self.assertEqual(buffered.message_ids, ["m1", "m2", "m3", "m4"])
-        self.assertIn("kırmızı deri ceketli", buffered.text)
-        self.assertIn("Tokyo sokağında", buffered.text)
+        self.assertIn('red leather jacket', buffered.text)
+        self.assertIn('on Tokyo street', buffered.text)
 
     def test_buffer_ignores_old_own_and_other_user_messages(self) -> None:
         now = datetime(2026, 5, 10, 14, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
@@ -35,7 +35,7 @@ class DMAutomationPolicyTests(unittest.TestCase):
             DMMessage("old context", "user-1", "old", now - timedelta(hours=2)),
             DMMessage("our reply", "studio", "self", now - timedelta(minutes=3), from_self=True),
             DMMessage("other noise", "user-2", "noise", now - timedelta(minutes=2)),
-            DMMessage("yağmurlu Tokyo sokağında karakter çiz", "user-1", "new", now - timedelta(minutes=1)),
+            DMMessage('draw character on rainy Tokyo street', "user-1", "new", now - timedelta(minutes=1)),
         ]
 
         buffered = build_dm_buffer(messages, requester_id="user-1", now=now)
@@ -97,7 +97,7 @@ class DMAutomationPolicyTests(unittest.TestCase):
             quota.record_accepted("user-1", job_id="job-3")
             now = datetime.now(ZoneInfo("Europe/Istanbul"))
             buffered = build_dm_buffer(
-                [DMMessage("Kırmızı deri ceketli kısa beyaz saçlı karakteri gece yağmurlu Tokyo sokağında çiz", "user-1", "m1", now)],
+                [DMMessage('Draw short white hair character in red leather jacket on rainy Tokyo street at night', "user-1", "m1", now)],
                 requester_id="user-1",
                 now=now,
             )
@@ -114,7 +114,7 @@ class DMAutomationPolicyTests(unittest.TestCase):
             quota = DailyImageQuota(Path(tmp) / "quota.json", limit=3)
             now = datetime.now(ZoneInfo("Europe/Istanbul"))
             buffered = build_dm_buffer(
-                [DMMessage("Kırmızı deri ceketli kısa beyaz saçlı karakteri gece yağmurlu Tokyo sokağında çiz", "user-1", "m1", now)],
+                [DMMessage('Draw short white hair character in red leather jacket on rainy Tokyo street at night', "user-1", "m1", now)],
                 requester_id="user-1",
                 now=now,
             )

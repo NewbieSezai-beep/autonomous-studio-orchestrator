@@ -78,9 +78,9 @@ def next_check_sleep_seconds() -> int:
 def classify_message(text: str) -> MessageType:
     """Placeholder: Manager agent should replace this with robust triage."""
     lowered = text.lower()
-    if any(x in lowered for x in ["commission", "paid", "price", "ücret", "fiyat"]):
+    if any(x in lowered for x in ["commission", "paid", "price", 'fee', 'price']):
         return MessageType.COMMISSION
-    if any(x in lowered for x in ["draw", "make", "generate", "çiz", "yap", "istek"]):
+    if any(x in lowered for x in ["draw", "make", "generate", "create", "request"]):
         return MessageType.REQUEST
     return MessageType.CASUAL
 
@@ -107,7 +107,7 @@ def approval_for(message_type: MessageType) -> ApprovalState:
 def build_reply_job(msg: IncomingMessage) -> ReplyJob:
     # Placeholder: Manager LLM composes reply from sanitized brief.
     brief = extract_creative_brief(msg.text)
-    reply_text = "İsteğini aldım, sıraya ekliyorum."
+    reply_text = 'Istegini aldim, siraya ekliyorum.'
     approval = approval_for(msg.message_type)
     delay = paced_delay_seconds(msg.message_type)
     return ReplyJob(

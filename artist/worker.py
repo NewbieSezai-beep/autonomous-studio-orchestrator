@@ -108,8 +108,6 @@ def _failure_apology_text(job: dict) -> str:
     delivery = job.get("delivery", {}) if isinstance(job.get("delivery"), dict) else {}
     conversation = job.get("conversation", {}) if isinstance(job.get("conversation"), dict) else {}
     language = str(delivery.get("language") or conversation.get("language") or "").lower()
-    if language == "tr":
-        return "Üzgünüm, görsel hazırlığı beklenenden uzun sürdü ve şu anda tamamlayamadım. İsteğin incelemeye alındı; en kısa sürede kontrol edeceğiz."
     return "Sorry, preparing your image is taking longer than expected and I couldn't complete it right now. Your request has been sent for review and we'll check it as soon as possible."
 
 

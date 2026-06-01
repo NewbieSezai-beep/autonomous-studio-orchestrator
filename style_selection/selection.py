@@ -122,8 +122,6 @@ def style_selection_pending(job: dict[str, Any]) -> bool:
 def style_selection_ack_text(job: dict[str, Any]) -> str:
     selection = job.get("style_selection") if isinstance(job.get("style_selection"), dict) else {}
     url = str(selection.get("url") or "").strip()
-    if job_language(job) == "tr":
-        return f"İsteğinizi aldım. Şimdi dilediğiniz art stilini seçmenizi istiyorum: {url}"
     return f"I have your request. Please choose the art style you want here: {url}"
 
 

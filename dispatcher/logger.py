@@ -24,13 +24,7 @@ def now_iso() -> str:
 
 
 def scrub_for_log(value: Any) -> Any:
-    """Return a JSON-safe, privacy-preserving copy for audit logs.
-
-    Audit logs are accountability records, not raw data dumps. This scrubber
-    redacts obvious secrets by key and value pattern, recursively scrubs nested
-    structures, and truncates oversized strings so raw DMs/prompts cannot bloat
-    persistent logs.
-    """
+    'Return a JSON-safe, privacy-preserving copy for audit logs.\n\n    Audit logs are accountability records, not raw data dumps. This scrubber\n    redacts obvious secrets by key and value pattern, recursively scrubs nested\n    structures, and truncates oversized strings so raw DMs/prompts cannot bloat\n    persistent logs.'
     if isinstance(value, dict):
         clean: dict[str, Any] = {}
         for key, item in value.items():

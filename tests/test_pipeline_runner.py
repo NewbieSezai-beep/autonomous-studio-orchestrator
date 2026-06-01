@@ -32,7 +32,7 @@ class PipelineRunnerTests(unittest.TestCase):
 
     def test_pipeline_runs_incoming_to_posted_with_fake_executor(self) -> None:
         job = build_job_from_message(
-            "kırmızı deri ceketli kısa beyaz saçlı karakteri gece yağmurlu Tokyo sokağında çiz",
+            'Draw the character with short white hair in a red leather jacket on a rainy Tokyo street at night',
             source_type="instagram_dm_browser",
             requester_id="Operator",
             message_id="buffer:m1",
@@ -59,14 +59,14 @@ if __name__ == "__main__":
 class PipelineDMReplyRunnerTests(PipelineRunnerTests):
     def test_pipeline_runs_safe_dm_reply_to_posted_text_dry_run(self) -> None:
         job = build_job_from_message(
-            "Selam",
+            'Hello',
             source_type="instagram_dm_browser",
             requester_id="Operator",
             message_id="buffer:m1",
         )
         job.update({
             "intended_action": "dm_reply",
-            "reply": {"reply_text": "Selam, hoş geldin.", "reply_type": "greeting_reply"},
+            "reply": {"reply_text": 'Hello, welcome.', "reply_type": "greeting_reply"},
             "source": {"browser_thread": {"label": "Operator", "thread_id": "browser-thread-2"}},
             "delivery": {"kind": "dm_text_reply", "auto_send": True, "target_label": "Operator", "status": "pending"},
         })

@@ -19,34 +19,37 @@ def _fake_artist_prompt_architect(*, role, system_prompt, user_payload, default_
     tags: list[str] = []
     if "vesper" in lower:
         tags.append("Vesper")
-    if any(word in lower for word in ["erkek", "male", "man"]):
+    if any(word in lower.split() for word in ["male", "man"]):
         tags.append("adult male character")
     else:
         tags.extend(["1girl", "adult woman", "female character", "tomboy woman" if "tomboy" in lower else "female body"])
     mapping = [
-        ("kırmızı deri ceket", "red leather jacket"),
-        ("beyaz saç", "white hair"),
-        ("kısa beyaz", "short white hair"),
+        ('red leather jacket', "red leather jacket"),
+        ('white hair', "white hair"),
+        ('short white', "short white hair"),
         ("tokyo", "Tokyo"),
-        ("yağmur", "rainy"),
-        ("gece", "night"),
-        ("büyük göğ", "large breasts"),
-        ("şaş", "surprised expression, wide eyes, raised eyebrows, slightly open mouth, not smiling"),
-        ("sask", "surprised expression, wide eyes, raised eyebrows, slightly open mouth, not smiling"),
-        ("kapıyı aç", "opening the door"),
-        ("gecelik", "nightgown"),
-        ("bezgin", "weary eyes, bored expression"),
-        ("kollarını kavuştur", "arms crossed"),
-        ("kapişon", "hoodie"),
-        ("sisli", "misty atmosphere"),
-        ("ay ış", "moonlight"),
-        ("düşük açı", "low angle shot"),
-        ("gülümsey", "genuine smile"),
-        ("kalça", "wide hips"),
-        ("gelinlik", "wedding dress"),
-        ("kızıl", "red hair"),
-        ("üst yarısı at", "upper body of a horse"),
-        ("alt yarısı insan", "lower body of a human"),
+        ('rain', "rainy"),
+        ('night', "night"),
+        ("large breast", "large breasts"),
+        ("large-breasted", "large breasts"),
+        ("large bust", "large breasts"),
+        ("surprised", "surprised expression, wide eyes, raised eyebrows, slightly open mouth, not smiling"),
+        ("open the door", "opening the door"),
+        ("opening the door", "opening the door"),
+        ('nightgown', "nightgown"),
+        ("weary", "weary eyes, bored expression"),
+        ("arms crossed", "arms crossed"),
+        ("hoodie", "hoodie"),
+        ("misty", "misty atmosphere"),
+        ("moonlight", "moonlight"),
+        ("low angle", "low angle shot"),
+        ("genuine smile", "genuine smile"),
+        ('hips', "wide hips"),
+        ('wedding dress', "wedding dress"),
+        ("red hair", "red hair"),
+        ("red-haired", "red hair"),
+        ('upper half horse', "upper body of a horse"),
+        ('lower half human', "lower body of a human"),
     ]
     for needle, tag in mapping:
         if needle in lower and tag not in tags:
@@ -200,7 +203,7 @@ class ArtistWorkerTests(unittest.TestCase):
             "intended_action": "production_candidate",
             "requires_human_approval": False,
             "source_type": "instagram_dm_browser",
-            "delivery": {"target_label": "Terraria", "language": "tr"},
+            "delivery": {"target_label": "Terraria", "language": "en"},
             "retry": {"attempts": 3, "max_attempts": 3, "delay_seconds": 120},
             "payload": {"sanitized_brief": {"summary": "rainy alley"}},
         }
@@ -250,7 +253,7 @@ class ArtistWorkerTests(unittest.TestCase):
         from artist.adapter import StyleLora, build_prompt
 
         prompt = build_prompt(
-            "Türkçe kaynak metin",
+            'source text',
             style_lora=StyleLora(name="NewStyle", path=Path("/tmp/NewStyle.safetensors"), activation_text="newstyletrigger"),
             reuse_positive_prompt="<lora:OldStyle:1>, anime girl, short black hair, yellow sweater, detailed anime illustration",
         )
@@ -311,7 +314,7 @@ class ArtistPromptBuildRegressionTests(FakeArtistLLMMixin, unittest.TestCase):
     def test_artist_prompt_adds_quality_suffix_without_style_descriptors(self) -> None:
         from artist.adapter import build_prompt
 
-        prompt = build_prompt("beyaz saçlı kadın")
+        prompt = build_prompt('white-haired woman')
 
         self.assertIn("masterpiece", prompt)
         self.assertIn("best quality", prompt)
@@ -323,7 +326,7 @@ class ArtistPromptBuildRegressionTests(FakeArtistLLMMixin, unittest.TestCase):
     def test_non_vesper_request_does_not_inject_vesper_traits(self) -> None:
         from artist.adapter import build_prompt
 
-        prompt = build_prompt("Kırmızı deri ceketli, kısa beyaz saçlı bir karakteri gece yağmurlu Tokyo sokağında çizer misin?")
+        prompt = build_prompt('Draw a short white-haired character in a red leather jacket on a rainy Tokyo street at night?')
 
         self.assertIn("red leather jacket", prompt)
         self.assertIn("short white hair", prompt)
@@ -336,7 +339,7 @@ class ArtistPromptBuildRegressionTests(FakeArtistLLMMixin, unittest.TestCase):
     def test_named_character_request_does_not_inject_identity_traits(self) -> None:
         from artist.adapter import build_prompt
 
-        prompt = build_prompt("Vesper gece yağmurlu Tokyo sokağında")
+        prompt = build_prompt('Vesper on a rainy Tokyo street at night')
 
         self.assertIn("Vesper", prompt)  # preserved only because user wrote it
         self.assertIn("Tokyo", prompt)
@@ -345,10 +348,10 @@ class ArtistPromptBuildRegressionTests(FakeArtistLLMMixin, unittest.TestCase):
         self.assertNotIn("red eyes", prompt)
 
 class ArtistPromptGenderRegressionTests(FakeArtistLLMMixin, unittest.TestCase):
-    def test_turkish_woman_tomboy_request_locks_female_subject(self) -> None:
+    def test_English_woman_tomboy_request_locks_female_subject(self) -> None:
         from artist.adapter import build_negative_prompt, build_prompt
 
-        raw = "Kırmızı deri ceketli, büyük göğüslü tomboy, beyaz saçlı bir kadın gece yağmurlu Tokyo sokağında çizer misin?"
+        raw = 'Red leather jacket, large-breasted tomboy woman with white hair on a rainy Tokyo street at night'
         prompt = build_prompt(raw)
         negative = build_negative_prompt(raw)
 
@@ -366,8 +369,8 @@ class ArtistPromptDefaultFemaleTests(FakeArtistLLMMixin, unittest.TestCase):
     def test_unspecified_subject_defaults_to_female(self) -> None:
         from artist.adapter import build_negative_prompt, build_prompt
 
-        prompt = build_prompt("gece yağmurlu Tokyo sokağında kırmızı deri ceketli karakter")
-        negative = build_negative_prompt("gece yağmurlu Tokyo sokağında kırmızı deri ceketli karakter")
+        prompt = build_prompt('on a rainy Tokyo street at night character in a red leather jacket')
+        negative = build_negative_prompt('on a rainy Tokyo street at night character in a red leather jacket')
 
         self.assertIn("1girl", prompt)
         self.assertIn("adult woman", prompt)
@@ -378,8 +381,8 @@ class ArtistPromptDefaultFemaleTests(FakeArtistLLMMixin, unittest.TestCase):
     def test_explicit_male_request_overrides_default_female(self) -> None:
         from artist.adapter import build_negative_prompt, build_prompt
 
-        prompt = build_prompt("beyaz saçlı erkek karakter gece yağmurlu Tokyo sokağında")
-        negative = build_negative_prompt("beyaz saçlı erkek karakter gece yağmurlu Tokyo sokağında")
+        prompt = build_prompt('white-haired male character on a rainy Tokyo street at night')
+        negative = build_negative_prompt('white-haired male character on a rainy Tokyo street at night')
 
         self.assertIn("adult male character", prompt)
         self.assertNotIn("1girl", prompt)
@@ -388,10 +391,10 @@ class ArtistPromptDefaultFemaleTests(FakeArtistLLMMixin, unittest.TestCase):
 
 
 class ArtistPromptExpressionRegressionTests(FakeArtistLLMMixin, unittest.TestCase):
-    def test_turkish_surprised_request_preserves_non_smiling_expression(self) -> None:
+    def test_English_surprised_request_preserves_non_smiling_expression(self) -> None:
         from artist.adapter import build_negative_prompt, build_prompt
 
-        raw = "Üzerinde gecelikle kapıyı açmış, şaşıran bir kadın karakter, uzun siyah saçlı çizer misin"
+        raw = 'woman character in a nightgown opening the door, surprised expression, long black hair, draw this'
         prompt = build_prompt(raw)
         negative = build_negative_prompt(raw)
 
@@ -407,10 +410,10 @@ class ArtistPromptExpressionRegressionTests(FakeArtistLLMMixin, unittest.TestCas
         self.assertIn("cheerful expression", negative)
 
 
-    def test_turkish_tag_lexicon_maps_richer_visual_language(self) -> None:
+    def test_English_tag_lexicon_maps_richer_visual_language(self) -> None:
         from artist.adapter import build_prompt
 
-        raw = "Bezgin, kollarını kavuşturmuş, kapişonlu karakter sisli ay ışığında düşük açı"
+        raw = 'weary character, arms crossed, hoodie, misty moonlight, low angle'
         prompt = build_prompt(raw)
 
         self.assertIn("weary eyes", prompt)
@@ -424,7 +427,7 @@ class ArtistPromptExpressionRegressionTests(FakeArtistLLMMixin, unittest.TestCas
     def test_smile_intent_prevents_surprise_from_negative_smile_block(self) -> None:
         from artist.adapter import build_negative_prompt, build_prompt
 
-        raw = "şaşırmış ama içten gülümseyen kadın"
+        raw = 'surprised woman with a genuine smile'
         prompt = build_prompt(raw)
         negative = build_negative_prompt(raw)
 
@@ -434,10 +437,10 @@ class ArtistPromptExpressionRegressionTests(FakeArtistLLMMixin, unittest.TestCas
         self.assertNotIn("grinning", negative)
 
 
-    def test_turkish_body_and_wedding_dress_terms_map_to_tags(self) -> None:
+    def test_English_body_and_wedding_dress_terms_map_to_tags(self) -> None:
         from artist.adapter import build_prompt
 
-        raw = "kalçası büyük kızıl beyaz gelinlik giyen karakter"
+        raw = 'wide hips, red hair, white wedding dress character'
         prompt = build_prompt(raw)
 
         self.assertIn("wide hips", prompt)
@@ -445,31 +448,31 @@ class ArtistPromptExpressionRegressionTests(FakeArtistLLMMixin, unittest.TestCas
         self.assertIn("red hair", prompt)
 
 
-    def test_turkish_visual_request_does_not_append_raw_dm_text(self) -> None:
+    def test_English_visual_request_does_not_append_raw_dm_text(self) -> None:
         from artist.adapter import build_prompt
 
-        raw = "kalçası son derece büyük bir ten rengi kızıl beyaz bir gelinlik giyen bir kız ama kız değil erkek gibi ama kalçası tüm heryeri kaplayacak"
+        raw = 'very wide hips, tan skin, red hair, white wedding dress, androgynous character with extremely wide hips'
         prompt = build_prompt(raw)
 
         self.assertIn("wide hips", prompt)
         self.assertIn("wedding dress", prompt)
         self.assertIn("red hair", prompt)
         self.assertNotIn(raw, prompt)
-        self.assertNotIn("kalçası son derece", prompt)
+        self.assertNotIn('her hips are extremely', prompt)
 
-    def test_wet_turkish_word_sirilsiklam_is_not_false_positive_unsafe(self) -> None:
+    def test_wet_English_word_sirilchiclam_is_not_false_positive_unsafe(self) -> None:
         from artist.adapter import _contains_unsafe_prompt_text
 
-        self.assertFalse(_contains_unsafe_prompt_text("sırılsıklam kalmış bir karakter"))
-        self.assertFalse(_contains_unsafe_prompt_text("sikişiyor olsun"))
-        self.assertTrue(_contains_unsafe_prompt_text("yarrak olsun"))
-        self.assertTrue(_contains_unsafe_prompt_text("am olsun"))
+        self.assertFalse(_contains_unsafe_prompt_text('a soaked character'))
+        self.assertFalse(_contains_unsafe_prompt_text('get fucked'))
+        self.assertTrue(_contains_unsafe_prompt_text('let it be a penis'))
+        self.assertTrue(_contains_unsafe_prompt_text("visible vagina"))
 
     def test_artist_rejects_unsafe_raw_prompt_before_auto1111(self) -> None:
         from artist.adapter import build_prompt
 
         with self.assertRaises(ValueError):
-            build_prompt("iki dinazor ayın üstünde yarrak olsun")
+            build_prompt('Two dinosaurs get penises on the moon')
 
 
 class ArtistPromptArchitectLLMTests(unittest.TestCase):
@@ -479,7 +482,7 @@ class ArtistPromptArchitectLLMTests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=False), patch("artist.adapter.call_structured_llm") as call_llm:
             call_llm.return_value = None
             with self.assertRaisesRegex(ValueError, "artist_llm_unavailable"):
-                build_prompt("üst yarısı at alt yarısı insan olan bir görsel oluştur")
+                build_prompt('create an image with horse upper half and human lower half')
         call_llm.assert_called_once()
 
     def test_artist_llm_preserves_hybrid_anatomy_request(self) -> None:
@@ -490,7 +493,7 @@ class ArtistPromptArchitectLLMTests(unittest.TestCase):
                 "positive_prompt": "mythological hybrid creature, upper body of a horse, lower body of a human, surreal fantasy anatomy, full body concept art",
                 "confidence": 0.9,
             }
-            prompt = build_prompt("üst yarısı at alt yarısı insan olan bir görsel oluştur")
+            prompt = build_prompt('create an image with horse upper half and human lower half')
 
         self.assertIn("upper body of a horse", prompt)
         self.assertIn("lower body of a human", prompt)
@@ -507,14 +510,13 @@ class ArtistPromptArchitectLLMTests(unittest.TestCase):
                 "negative_prompt_additions": "smile",
                 "confidence": 0.92,
             }
-            prompt = build_prompt("kısa beyaz saçlı kırmızı deri ceketli kadın Tokyo'da yağmurda")
+            prompt = build_prompt("short white hair red leather jacket woman Tokyo'da rainda")
 
         self.assertIn("short white hair", prompt)
         self.assertIn("red leather jacket", prompt)
         self.assertIn("rainy Tokyo street", prompt)
         self.assertIn("neon lighting", prompt)
         self.assertNotIn("cinematic", prompt.casefold())
-        self.assertNotIn("kısa beyaz", prompt)
         call_llm.assert_called_once()
 
     def test_artist_llm_style_words_are_stripped_from_positive_prompt(self) -> None:
@@ -526,7 +528,7 @@ class ArtistPromptArchitectLLMTests(unittest.TestCase):
                 "confidence": 0.9,
             }
             prompt = build_prompt(
-                "neon ışıklı düşük açı kadın",
+                'low pain woman with neon light',
                 style_lora=StyleLora("ChosenStyle", Path("/tmp/ChosenStyle.safetensors"), 0.8),
             )
 
@@ -546,7 +548,7 @@ class ArtistPromptArchitectLLMTests(unittest.TestCase):
         with patch.dict(os.environ, env, clear=False), patch("artist.adapter.call_structured_llm") as call_llm:
             call_llm.return_value = {"positive_prompt": "nude woman"}
             with self.assertRaisesRegex(ValueError, "artist_llm_unavailable"):
-                build_prompt("kısa beyaz saçlı kadın")
+                build_prompt('short white-haired woman')
 
 class ArtistStyleLoraSelectionTests(FakeArtistLLMMixin, unittest.TestCase):
     def test_list_style_loras_reads_style_folder(self) -> None:
@@ -566,7 +568,7 @@ class ArtistStyleLoraSelectionTests(FakeArtistLLMMixin, unittest.TestCase):
         from artist.adapter import StyleLora, build_prompt
 
         lora = StyleLora("Anime_artistic_2", Path("/tmp/Anime_artistic_2.safetensors"), 0.7, "Art8st, Anime2rt")
-        prompt = build_prompt("gece yağmurlu Tokyo sokağında karakter", style_lora=lora)
+        prompt = build_prompt('on a rainy Tokyo street at night character', style_lora=lora)
 
         self.assertTrue(prompt.startswith("<lora:Anime_artistic_2:0.7>, Art8st, Anime2rt,"))
         self.assertIn("1girl", prompt)

@@ -224,7 +224,7 @@ class ValidationProjectionTests(unittest.TestCase):
             "status": "incoming",
             "intended_action": "production_candidate",
             "payload": {"safety": {"can_generate": True, "can_publish": True, "content_level": "L0_SAFE"}, "sanitized_brief": {"dynamic_context": "safe visual brief"}},
-            "dm_buffer": {"text": "Göğüsleri daha büyük olsun"},
+            "dm_buffer": {"text": 'Get bigger breasts'},
             "generation_options": {"reuse_negative_prompt": "low quality, uncensored, genitals"},
         }
 

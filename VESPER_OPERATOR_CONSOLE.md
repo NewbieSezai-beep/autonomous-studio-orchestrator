@@ -118,7 +118,7 @@ Telegram commands:
 /approvals
 /show JOB_ID
 /approve JOB_ID
-/reject JOB_ID sebep
+/reject JOB_ID reason
 /status
 /help
 ```
@@ -127,8 +127,8 @@ Natural language support is only for read-only operations:
 
 ```text
 show inbox
-bekleyen onaylar
-durum
+pending approvals
+status
 help
 show JOB_ID
 show JOB_ID

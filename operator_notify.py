@@ -97,19 +97,19 @@ def format_dm_arrival_message(job: dict[str, Any]) -> str:
     triage = job.get("triage", {}) if isinstance(job.get("triage"), dict) else {}
     delivery = job.get("delivery", {}) if isinstance(job.get("delivery"), dict) else {}
     lines = [
-        "Vesper yeni Instagram DM yakaladı.",
+        'Vesper caught a new Instagram DM.',
         f"Job: {job.get('job_id') or 'unknown'}",
-        f"Gönderen: {_target_label(job)}",
+        f"Sender: {_target_label(job)}",
         f"Intent: {triage.get('intent') or 'unknown'}",
-        f"Aksiyon: {job.get('intended_action') or triage.get('assigned_action') or 'unknown'}",
+        f"Action: {job.get('intended_action') or triage.get('assigned_action') or 'unknown'}",
     ]
     if delivery.get("delay_seconds") is not None:
         try:
             delay = int(delivery.get("delay_seconds") or 0)
             minutes = round(delay / 60, 1)
-            lines.append(f"Delay: {minutes:g} dk ({delivery.get('delay_source') or 'unknown'})")
+            lines.append(f"Delay: {minutes:g} min ({delivery.get('delay_source') or 'unknown'})")
         except (TypeError, ValueError):
-            lines.append(f"Delay: {delivery.get('delay_seconds')} sn")
+            lines.append(f"Delay: {delivery.get('delay_seconds')} sec")
     if job.get("requires_human_approval") is True:
         lines.append(f"Onay: gerekli ({job.get('approval_reason') or 'reason_unknown'})")
     dm_text = _dm_arrival_text(job)
@@ -125,20 +125,20 @@ def format_autonomous_delivery_message(job: dict[str, Any]) -> str:
     assets = generation.get("assets", {}) if isinstance(generation.get("assets"), dict) else {}
     action_type = executor.get("action_type") or delivery.get("kind") or job.get("intended_action") or "external_action"
     lines = [
-        "Vesper otomatik gönderim yaptı.",
+        'Vesper completed autonomous delivery.',
         f"Job: {job.get('job_id') or 'unknown'}",
-        f"Hedef: {_target_label(job)}",
-        f"Aksiyon: {action_type}",
+        f"Target: {_target_label(job)}",
+        f"Action: {action_type}",
     ]
     summary = _job_summary(job)
     if summary:
-        lines.append(f"İstek: {summary}")
+        lines.append(f"Request: {summary}")
     winner = assets.get("winner")
     if winner:
-        lines.append(f"Görsel: {winner}")
+        lines.append(f"Image: {winner}")
     status = delivery.get("status") or ("sent" if executor.get("ok") else "unknown")
     sent_at = delivery.get("sent_at") or executor.get("completed_at")
-    lines.append(f"Durum: {status}" + (f" ({sent_at})" if sent_at else ""))
+    lines.append(f"Status: {status}" + (f" ({sent_at})" if sent_at else ""))
     return "\n".join(lines)
 
 
@@ -146,15 +146,15 @@ def format_generation_needs_review_message(job: dict[str, Any]) -> str:
     retry = job.get("retry", {}) if isinstance(job.get("retry"), dict) else {}
     generation = job.get("generation", {}) if isinstance(job.get("generation"), dict) else {}
     lines = [
-        "Vesper görsel üretimini tamamlayamadı; job needs_review'a alındı.",
+        'Vesper could not complete image generation; the job moved to needs_review.',
         f"Job: {job.get('job_id') or 'unknown'}",
-        f"Hedef: {_target_label(job)}",
+        f"Target: {_target_label(job)}",
         f"Retry: {retry.get('attempts', 0)}/{retry.get('max_attempts', 3)}",
         f"Hata: {generation.get('error') or retry.get('last_error') or 'unknown'}",
     ]
     summary = _job_summary(job)
     if summary:
-        lines.append(f"İstek: {summary[:220]}")
+        lines.append(f"Request: {summary[:220]}")
     return "\n".join(lines)
 
 

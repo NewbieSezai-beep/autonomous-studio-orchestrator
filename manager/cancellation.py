@@ -17,15 +17,12 @@ from conversation_layer import detect_language, normalize_language
 
 CANCELLED_REPLY_TEXTS = {
     "en": "Okay, I cancelled your request. If you have another request, feel free to send it.",
-    "tr": "Tamam, isteğinizi iptal ettim. Başka bir isteğiniz varsa söyleyebilirsiniz.",
 }
 NO_ACTIVE_CANCEL_REPLY_TEXTS = {
     "en": "I couldn’t find an active request to cancel.",
-    "tr": "İptal edilecek aktif bir isteğinizi bulamadım.",
 }
 ALREADY_COMPLETED_CANCEL_REPLY_TEXTS = {
     "en": "Your request already seems to be completed, so I couldn’t cancel it.",
-    "tr": "İsteğiniz zaten tamamlanmış görünüyor, bu yüzden iptal edemedim.",
 }
 # Backward-compatible defaults: English is the system default.
 CANCELLED_REPLY_TEXT = CANCELLED_REPLY_TEXTS["en"]
@@ -41,10 +38,8 @@ def no_active_cancel_reply_text(language: str | None = None) -> str:
     return NO_ACTIVE_CANCEL_REPLY_TEXTS[normalize_language(language)]
 
 CANCEL_INTENT_REASONS = [
-    "iptal",
-    "vazgeçtim",
-    "vazgectim",
-    "durdur",
+    "never mind",
+    "changed my mind",
     "stop",
     "cancel",
     "abort",

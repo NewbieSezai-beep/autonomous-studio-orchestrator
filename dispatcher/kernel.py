@@ -17,12 +17,7 @@ from .validators import validate_job
 
 
 class DispatcherKernel:
-    """MVP Dispatcher Kernel.
-
-    This first version enforces safe filesystem movement, validation,
-    fingerprinting, quarantine, resource-aware generation blocking, and audit logs.
-    It intentionally does not call external agents or publish anything.
-    """
+    'MVP Dispatcher Kernel.\n\n    This first version enforces safe filesystem movement, validation,\n    fingerprinting, quarantine, resource-aware generation blocking, and audit logs.\n    It intentionally does not call external agents or publish anything.'
 
     def __init__(self, config: KernelConfig | None = None):
         self.config = config or KernelConfig()

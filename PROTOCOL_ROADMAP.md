@@ -61,7 +61,7 @@ Includes:
 - CTA examples: “leave a request”, “send a brief via DM”
 - hashtag pool
 - banned/risky hashtag list
-- Turkish/English ratio
+- language ratio
 
 ### 5. REQUEST_TRIAGE_PROTOCOL.md
 DM/request classification system.

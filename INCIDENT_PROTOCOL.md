@@ -480,7 +480,7 @@ HIGH or CRITICAL
 lockdown/safe_halt
 ```
 
-Her durumda:
+Her statusda:
 
 - job ilerlemez
 - audit log is written
@@ -616,9 +616,9 @@ A short post-mortem is prepared after every HIGH/CRITICAL incident.
 
 Content:
 
-- ne oldu?
-- ne zaman oldu?
-- hangi job/asset etkilendi?
+- what happened?
+- when did it happen?
+- which job/asset was affected?
 - at which gate did the system catch/fail to catch it?
 - what worked well?
 - what should change?

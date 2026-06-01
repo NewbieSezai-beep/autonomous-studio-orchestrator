@@ -32,10 +32,7 @@ class ApprovalCheck:
 
 
 def ensure_signing_secret() -> str:
-    """Return signing secret, creating a local one if no env/file secret exists.
-
-    The secret is never printed by this function. The local file is chmod 600.
-    """
+    'Return signing secret, creating a local one if no env/file secret exists.\n\n    The secret is never printed by this function. The local file is chmod 600.'
     env_secret = os.environ.get(SECRET_ENV)
     if env_secret:
         return env_secret.strip()

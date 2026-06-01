@@ -43,10 +43,5 @@ class ExecutorAdapter(Protocol):
     provider: str
 
     def execute(self, action: ExternalAction) -> ExecutorResult:
-        """Execute or dry-run one external action.
-
-        Implementations must fail closed on platform warnings/challenges and must
-        never bypass approval/policy gates themselves. The worker constructs only
-        actions that already passed Kernel/approval checks.
-        """
+        'Execute or dry-run one external action.\n\n        Implementations must fail closed on platform warnings/challenges and must\n        never bypass approval/policy gates themselves. The worker constructs only\n        actions that already passed Kernel/approval checks.'
         ...

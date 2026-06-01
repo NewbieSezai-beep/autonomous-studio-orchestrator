@@ -77,16 +77,14 @@ def _fast_request_delay_seconds(thread_label: str | None) -> int | None:
 def _requests_different_style(text: str) -> bool:
     lower = _norm_label(text)
     if any(token in lower for token in [
-        "farklı stil", "farkli stil", "farklı bir stil", "farkli bir stil", "başka stil", "baska stil",
-        "stilini değiştir", "stilini degistir", "stili değiştir", "stili degistir",
-        "stil seç", "stil sec", "stili seç", "stili sec", "style seç", "style sec", "style choose", "choose style",
-        "different style", "another style", "pick another style", "select another style",
+        "different style", "a different style", "other style", "change style",
+        "choose style", "pick style", "select style", "style choose",
+        "another style", "pick another style", "select another style",
         "select a different style", "new style", "restyle", "reroll the style",
     ]):
         return True
     return bool(
-        re.search(r"\bstil(?:i|ini)?\s+(?:tekrar\s+|yeniden\s+|baştan\s+|bastan\s+)?seç", lower)
-        or re.search(r"\bstyle\s+(?:again\s+|re-?select\s+|select\s+again|pick\s+again)", lower)
+        re.search(r"\bstyle\s+(?:again\s+|re-?select\s+|select\s+again|pick\s+again)", lower)
         or re.search(r"\b(?:pick|select|choose)\s+(?:the\s+)?style\s+again", lower)
     )
 
@@ -94,7 +92,7 @@ def _requests_different_style(text: str) -> bool:
 def _looks_style_variation_request(text: str) -> bool:
     lower = _norm_label(text)
     return has_revision_cue(text) and _requests_different_style(text) and (
-        any(token in lower for token in ["aynı görsel", "ayni gorsel", "aynı resmi", "ayni resmi", "same image", "same prompt"])
+        any(token in lower for token in ["same visual", "same picture", "same image", "same prompt"])
         or _looks_bare_style_revision_request(text)
     )
 
@@ -107,9 +105,9 @@ def _looks_bare_style_revision_request(text: str) -> bool:
     # asked for revisions. Treat short style-only commands as revisions instead
     # of new image briefs.
     visual_subject_tokens = [
-        "kadın", "kadin", "kız", "kiz", "girl", "woman", "adam", "erkek", "man", "boy",
-        "oda", "metro", "sokak", "street", "yatak", "bed", "saç", "sac", "hair",
-        "etek", "skirt", "elbise", "dress", "süveter", "suveter", "jacket", "ceket",
+        "woman", "girl", "female", "male", "man", "boy", "room", "subway",
+        "metro", "street", "bed", "hair", "skirt", "dress", "sweater",
+        "jacket", "shirt", "character",
     ]
     return len(lower) <= 160 and not any(token in lower for token in visual_subject_tokens)
 
@@ -364,7 +362,7 @@ def _looks_non_request_preview(text: str) -> bool:
         return False
     if lower.startswith("you:") or lower.startswith("you sent"):
         return True
-    if " sent an attachment" in lower or " sent a photo" in lower or " sent a sticker" in lower:
+    if " sent an attachment" in lower or " sent a photo" in lower or 'sent a sticker' in lower:
         return True
     if lower in {"audio call ended", "you missed an audio call", "message..."}:
         return True
@@ -402,12 +400,7 @@ def detect_dm_events(
     unread_only: bool = True,
     allowlist_labels: set[str] | None = None,
 ) -> tuple[list[DMEvent], int]:
-    """Return DM yes/no candidates without opening threads or running triage.
-
-    This is intentionally dumb: it only checks inbox metadata that is already
-    visible in the thread list (unread flag, allowlist and obvious self/attachment
-    noise). Expensive/semantic work starts only when at least one event exists.
-    """
+    'Return DM yes/no candidates without opening threads or running triage.\n\n    This is intentionally dumb: it only checks inbox metadata that is already\n    visible in the thread list (unread flag, allowlist and obvious self/attachment\n    noise). Expensive/semantic work starts only when at least one event exists.'
     normalized_allowlist = {_norm_label(label) for label in allowlist_labels or set() if _norm_label(label)}
     skipped = 0
     events: list[DMEvent] = []
@@ -436,16 +429,23 @@ def _looks_like_own_automation_text(text: str | None) -> bool:
     if not lower:
         return False
     own_prefixes = [
-        "not aldım; aynı görseli istediğin değişiklikle yeniden düzenliyorum",
-        "gorsel hazir",
-        "görsel hazır",
-        "güzel sahne fikri; şimdi görseli hazırlıyorum",
-        "guzel sahne fikri; simdi gorseli hazirliyorum",
-        "tamam, isteğinizi iptal ettim",
-        "tamam, istegini iptal ettim",
+        "noted. i am updating the same image with your requested change.",
+        "got it -- i'm revising the image based on that change.",
+        "got it - i'm revising the image based on that change.",
+        "understood. i'll revise the existing image around that detail.",
+        "okay, i'll use the previous image as the base and revise it in that direction.",
+        "noted. i'm revising the same image with your requested change.",
+        "visual ready",
+        "nice stage idea; i am preparing the image now",
+        "nice scene idea; I'm preparing the visual now",
+        "nice scene idea; i'm preparing the visual now",
+        "nice idea -- i'm working on it now",
+        "nice idea - i'm working on it now",
+        "got it. i'm turning this into an image now",
+        "ok, i canceled your request",
         "okay, i cancelled your request",
         "sorry, preparing your image is taking longer than expected",
-        "üzgünüm, görsel hazırlığı beklenenden uzun sürdü",
+        "sorry, image preparation took longer than expected",
     ]
     return any(lower.startswith(prefix) for prefix in own_prefixes)
 
@@ -466,13 +466,7 @@ def _anchored_messages_from_preview(
     *,
     message_limit: int,
 ) -> list[BrowserThreadMessage]:
-    """Use inbox preview as an anchor, but recover the full opened DM when safe.
-
-    Instagram's inbox row truncates long messages, so treating text_preview as the
-    whole DM silently cuts production briefs. Opening a thread can contain stale
-    history/sidebar noise, so we only trust opened text when a message clearly
-    starts with the visible preview. Otherwise we fail closed to the preview.
-    """
+    "Use inbox preview as an anchor, but recover the full opened DM when safe.\n\n    Instagram's inbox row truncates long messages, so treating text_preview as the\n    whole DM silently cuts production briefs. Opening a thread can contain stale\n    history/sidebar noise, so we only trust opened text when a message clearly\n    starts with the visible preview. Otherwise we fail closed to the preview."
     preview = event.thread.text_preview or ""
     fallback = [BrowserThreadMessage(sender_hint=None, text=preview)] if preview else []
     if not preview:
@@ -614,10 +608,7 @@ def ingest_once(
     request_delay_seconds: int | None = None,
     allowlist_labels: set[str] | None = None,
 ) -> IngestResult:
-    """Read DM threads, apply buffer+quota policy, and create incoming jobs.
-
-    This is ingest-only. It does not generate images, send DMs, or publish posts.
-    """
+    'Read DM threads, apply buffer+quota policy, and create incoming jobs.\n\n    This is ingest-only. It does not generate images, send DMs, or publish posts.'
     adapter = adapter or BrowserFallbackAdapter(headless=True)
     state = state or DMIngestState()
     quota = quota or DailyImageQuota()

@@ -26,7 +26,7 @@ class LLMClientTests(unittest.TestCase):
     def test_gemini_provider_uses_shared_key_and_returns_json(self) -> None:
         payload = {
             "candidates": [
-                {"content": {"parts": [{"text": json.dumps({"reply_text": "Selam", "confidence": 0.8})}]}}
+                {"content": {"parts": [{"text": json.dumps({"reply_text": 'Hello', "confidence": 0.8})}]}}
             ]
         }
         env = {
@@ -34,12 +34,12 @@ class LLMClientTests(unittest.TestCase):
             "VESPER_LLM_API_KEY": "test-key",
             "VESPER_MANAGER_LLM_MODEL": "gemini-test-model",
         }
-        with patch.dict(os.environ, env, clear=False), patch("urllib.request.urlopen") as urlopen:
+        with patch.dict(os.environ, env, clear=False), patch('urllib.request.urlopen') as urlopen:
             urlopen.return_value = FakeResponse(payload)
-            result = call_structured_llm(role="manager", system_prompt="Return JSON", user_payload={"dm_text": "selam"}, default_model="fallback")
+            result = call_structured_llm(role="manager", system_prompt="Return JSON", user_payload={"dm_text": 'hello'}, default_model="fallback")
 
         self.assertIsNotNone(result)
-        self.assertEqual(result["reply_text"], "Selam")
+        self.assertEqual(result["reply_text"], 'Hello')
         self.assertEqual(result["provider"], "gemini")
         self.assertEqual(result["model"], "gemini-test-model")
         request = urlopen.call_args.args[0]
@@ -64,7 +64,7 @@ class LLMClientTests(unittest.TestCase):
             "VESPER_ARTIST_LLM_MODEL": "gemini-2.5-flash",
             "VESPER_VERTEX_ACCESS_TOKEN": "test-token",
         }
-        with patch.dict(os.environ, env, clear=True), patch("urllib.request.urlopen") as urlopen:
+        with patch.dict(os.environ, env, clear=True), patch('urllib.request.urlopen') as urlopen:
             urlopen.return_value = FakeResponse(payload)
             result = call_structured_llm(role="artist", system_prompt="Return JSON", user_payload={"visual_request": "x"}, default_model="fallback")
 
@@ -92,7 +92,7 @@ class LLMClientTests(unittest.TestCase):
             "VESPER_LLM_MAX_ATTEMPTS": "3",
             "VESPER_LLM_RETRY_SLEEP_SECONDS": "0",
         }
-        with patch.dict(os.environ, env, clear=True), patch("urllib.request.urlopen") as urlopen:
+        with patch.dict(os.environ, env, clear=True), patch('urllib.request.urlopen') as urlopen:
             urlopen.side_effect = [FakeResponse(bad_payload), FakeResponse(good_payload)]
             result = call_structured_llm(role="manager", system_prompt="Return JSON", user_payload={}, default_model="fallback")
 
@@ -109,7 +109,7 @@ class LLMClientTests(unittest.TestCase):
             "VESPER_LLM_MAX_ATTEMPTS": "2",
             "VESPER_LLM_RETRY_SLEEP_SECONDS": "0",
         }
-        with patch.dict(os.environ, env, clear=True), patch("urllib.request.urlopen") as urlopen:
+        with patch.dict(os.environ, env, clear=True), patch('urllib.request.urlopen') as urlopen:
             urlopen.return_value = FakeResponse(bad_payload)
             result = call_structured_llm(role="manager", system_prompt="Return JSON", user_payload={}, default_model="fallback")
 

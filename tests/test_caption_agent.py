@@ -40,11 +40,11 @@ class CaptionAgentTests(unittest.TestCase):
         self.assertIn("#aiart", data["text_content"]["hashtags"])
         self.assertIn("caption_hash", data["text_content"])
 
-    def test_turkish_luxury_car_brief_gets_specific_caption(self) -> None:
+    def test_English_luxury_car_brief_gets_specific_caption(self) -> None:
         job = {
             "job_id": "TEST-CAPTION-TR-LUXURY-001",
             "status": "generated",
-            "payload": {"sanitized_brief": {"summary": "Bana lüks arabada oturan uzun siyah saçlı, kısa elbiseli bir karakter çizer misin?"}},
+            "payload": {"sanitized_brief": {"summary": 'Can you draw a long black-haired character in a short dress sitting in a luxury car?'}},
             "generation": {"assets": {"winner": "fake.png"}},
         }
         path = self.queue / "generated" / "TEST-CAPTION-TR-LUXURY-001.json"

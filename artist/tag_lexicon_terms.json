@@ -1,0 +1,68 @@
+{
+  "expressions": [
+    {
+      "terms": ["weary", "tired", "bored"],
+      "positive": ["weary eyes", "listless", "bored expression", "heavy eyelids"]
+    },
+    {
+      "terms": ["indifferent", "nonchalant"],
+      "positive": ["indifferent gaze", "nonchalant", "neutral face", "stoic"]
+    },
+    {
+      "terms": ["melancholic", "sad", "sorrowful"],
+      "positive": ["mournful", "sorrowful expression", "deep sadness", "melancholic eyes"]
+    },
+    {
+      "terms": ["timid", "shy", "nervous"],
+      "positive": ["timid look", "shrinking back", "wide-eyed anxiety"]
+    },
+    {
+      "terms": ["genuine smile", "warm smile", "smiling"],
+      "positive": ["genuine smile", "eyes crinkling", "radiant expression", "warm look"],
+      "smile_intent": true
+    },
+    {
+      "terms": ["surprised", "shocked", "startled"],
+      "positive": ["surprised expression", "wide eyes", "raised eyebrows", "slightly open mouth", "not smiling"],
+      "negative_unless_smile": ["smile", "smiling", "grin", "grinning", "happy expression", "cheerful expression", "laughing"]
+    }
+  ],
+  "poses_body_language": [
+    {
+      "terms": ["arms crossed"],
+      "positive": ["arms crossed", "closed body language"]
+    },
+    {
+      "terms": ["looking back", "over the shoulder"],
+      "positive": ["looking back over shoulder", "three-quarter rear view"]
+    },
+    {
+      "terms": ["crouching", "squatting"],
+      "positive": ["crouching", "squatting", "low posture"]
+    }
+  ],
+  "clothing_textures": [
+    {
+      "terms": ["hoodie"],
+      "positive": ["hoodie", "casual streetwear"]
+    },
+    {
+      "terms": ["wedding dress"],
+      "positive": ["white wedding dress", "bridal gown"]
+    }
+  ],
+  "atmosphere_light": [
+    {
+      "terms": ["misty", "foggy", "haze"],
+      "positive": ["misty atmosphere", "soft haze"]
+    },
+    {
+      "terms": ["moonlight", "moonlit"],
+      "positive": ["moonlight", "cool rim light"]
+    },
+    {
+      "terms": ["low angle"],
+      "positive": ["low angle shot"]
+    }
+  ]
+}

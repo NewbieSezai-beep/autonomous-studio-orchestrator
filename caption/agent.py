@@ -31,9 +31,9 @@ MOOD_HASHTAGS = {
     "fantasy": "#fantasycharacter",
     "library": "#darkfantasyart",
     "luxury": "#luxurystyle",
-    "lüks": "#luxurystyle",
+    'luxury': "#luxurystyle",
     "car": "#luxurycar",
-    "araba": "#luxurycar",
+    "car": "#luxurycar",
 }
 RISKY_WORDS = ["nude", "naked", "uncensored", "sex", "pussy", "penis", "nipples", "genitals"]
 
@@ -76,7 +76,7 @@ def generate_caption(job: dict) -> CaptionResult:
     elif "library" in lower:
         caption = "Moonlit character study."
         family = "mood_atmosphere"
-    elif any(x in lower for x in ["luxury", "lüks", "car", "araba"]):
+    elif any(x in lower for x in ["luxury", 'luxury', "car", "car"]):
         caption = "Luxury ride, sharp attitude."
         family = "mood_atmosphere"
     elif "rain" in lower or "neon" in lower:

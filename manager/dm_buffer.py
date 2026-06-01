@@ -37,12 +37,7 @@ def build_dm_buffer(
     max_messages: int = 4,
     max_chars: int = 1200,
 ) -> BufferedDM | None:
-    """Merge recent consecutive requester messages into one creative brief.
-
-    Instagram users often send a request as 3-4 short DMs. Automation should not
-    treat only the final line as the brief. We use the latest requester message
-    as anchor and include recent prior requester messages inside a short window.
-    """
+    'Merge recent consecutive requester messages into one creative brief.\n\n    Instagram users often send a request as 3-4 short DMs. Automation should not\n    treat only the final line as the brief. We use the latest requester message\n    as anchor and include recent prior requester messages inside a short window.'
     ownless = [m for m in messages if not m.from_self and m.sender_id == requester_id and m.text.strip()]
     if not ownless:
         return None

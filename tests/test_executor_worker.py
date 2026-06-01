@@ -201,8 +201,8 @@ class ExecutorWorkerTests(unittest.TestCase):
         job = self.ready_job("TEST-EXECUTOR-POST-FOLLOWUP")
         job["source_type"] = "instagram_dm_browser"
         job["source"] = {"browser_thread": {"label": "Requester"}}
-        job["delivery"] = {"kind": "dm_image_reply", "auto_send": True, "target_label": "Requester", "status": "pending", "text_preview": "kırmızı ceketli kadın çiz"}
-        job["payload"]["sanitized_brief"] = {"summary": "kırmızı ceketli kadın çiz"}
+        job["delivery"] = {"kind": "dm_image_reply", "auto_send": True, "target_label": "Requester", "status": "pending", "text_preview": 'draw woman in red jacket'}
+        job["payload"]["sanitized_brief"] = {"summary": 'draw woman in red jacket'}
         path = self.write_ready("TEST-EXECUTOR-POST-FOLLOWUP", job)
         adapter = FollowupAdapter()
 
@@ -242,7 +242,7 @@ class ExecutorWorkerTests(unittest.TestCase):
                 "target_label": "Aziz",
                 "text_preview": "No, you are the operator",
             },
-            "payload": {"safety": {"can_publish": True}, "sanitized_brief": {"summary": "Üzerinde gecelikle kapıyı açmış kadın çiz"}},
+            "payload": {"safety": {"can_publish": True}, "sanitized_brief": {"summary": 'Draw a woman opening the door wearing a nightgown'}},
             "generation": {"assets": {"winner": __file__}},
             "text_content": {"caption": "caption"},
         }
@@ -259,14 +259,14 @@ class ExecutorWorkerTests(unittest.TestCase):
             "delivery": {
                 "kind": "dm_image_reply",
                 "target_label": "Terraria",
-                "text_preview": "Aynı görseli farklı bir stil ile tekrar yapabilir misin?",
+                "text_preview": 'Can you recreate the same image with a different style?',
             },
             "revision": {
                 "kind": "same_prompt_different_style",
-                "requested_text": "Aynı görseli farklı bir stil ile tekrar yapabilir misin?",
+                "requested_text": 'Can you recreate the same image with a different style?',
                 "source_job_id": "PREVIOUS",
             },
-            "payload": {"safety": {"can_publish": True}, "sanitized_brief": {"summary": "Loş bir odada yatağa uzanmış karakter çiz"}},
+            "payload": {"safety": {"can_publish": True}, "sanitized_brief": {"summary": 'Draw a character lying on a bed in a dimly lit room'}},
             "generation": {"assets": {"winner": __file__}},
             "text_content": {"caption": "caption"},
         }
@@ -284,14 +284,14 @@ class ExecutorWorkerTests(unittest.TestCase):
             "delivery": {
                 "kind": "dm_image_reply",
                 "target_label": "Terraria",
-                "text_preview": "Göğüsleri çok daha büyük olacak şekilde yeniden oluşturabilir misin?",
+                "text_preview": 'Can you reconstruct breasts to be much larger?',
             },
             "revision": {
                 "kind": "prompt_parameter_revision",
-                "requested_text": "Göğüsleri çok daha büyük olacak şekilde yeniden oluşturabilir misin?",
+                "requested_text": 'Can you reconstruct breasts to be much larger?',
                 "source_job_id": "PREVIOUS",
             },
-            "payload": {"safety": {"can_publish": True}, "sanitized_brief": {"summary": "Loş bir odada yatağa uzanmış karakter çiz"}},
+            "payload": {"safety": {"can_publish": True}, "sanitized_brief": {"summary": 'Draw a character lying on a bed in a dimly lit room'}},
             "generation": {"assets": {"winner": __file__}},
             "text_content": {"caption": "caption"},
         }
@@ -311,7 +311,7 @@ class ExecutorDMReplyWorkerTests(ExecutorWorkerTests):
             "content_level": "L0_SAFE",
             "intended_action": "dm_reply",
             "payload": {"safety": {"can_publish": True, "can_generate": True, "content_level": "L0_SAFE"}},
-            "reply": {"reply_text": "Selam, hoş geldin.", "reply_type": "greeting_reply"},
+            "reply": {"reply_text": 'Hello, welcome.', "reply_type": "greeting_reply"},
             "source": {"browser_thread": {"label": "Operator"}},
             "delivery": {"kind": "dm_text_reply", "auto_send": True, "target_label": "Operator", "status": "pending"},
         }
@@ -325,7 +325,7 @@ class ExecutorDMReplyWorkerTests(ExecutorWorkerTests):
         self.assertEqual(result, self.queue / "posted" / "TEST-DM-REPLY-001.json")
         self.assertEqual(adapter.actions[0].action_type.value, "send_dm_text")
         self.assertEqual(adapter.actions[0].recipient_id, "Operator")
-        self.assertEqual(adapter.actions[0].message_text, "Selam, hoş geldin.")
+        self.assertEqual(adapter.actions[0].message_text, 'Hello, welcome.')
         posted = self.read_state("posted", "TEST-DM-REPLY-001")
         self.assertEqual(posted["delivery"]["status"], "sent")
 
@@ -351,23 +351,23 @@ class ExecutorDMReplyWorkerTests(ExecutorWorkerTests):
 
         self.assertEqual(result, self.queue / "ready" / "TEST-DM-REPLY-PREPARE.json")
         ready = self.read_state("ready", "TEST-DM-REPLY-PREPARE")
-        self.assertEqual(ready["text_content"]["reply_text"], "Selam, hoş geldin.")
+        self.assertEqual(ready["text_content"]["reply_text"], 'Hello, welcome.')
 
     def test_prepare_pending_dm_reply_can_use_executor_llm(self) -> None:
         from executor.worker import prepare_pending_dm_reply_job
 
         job = self.dm_reply_job("TEST-DM-REPLY-LLM", status="pending")
-        job["reply"]["reply_text"] = "Selam, hoş geldin."
+        job["reply"]["reply_text"] = 'Hello, welcome.'
         path = self.queue / "pending" / "TEST-DM-REPLY-LLM.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(job, ensure_ascii=False, indent=2), encoding="utf-8")
 
         with patch("executor.worker.compose_executor_reply") as compose:
-            compose.return_value = {"reply_text": "Selam, isteğini aldım.", "confidence": 0.9, "tone": "friendly"}
+            compose.return_value = {"reply_text": 'Hi, I received your request.', "confidence": 0.9, "tone": "friendly"}
             result = prepare_pending_dm_reply_job(path, queue_dir=self.queue)
 
         self.assertEqual(result, self.queue / "ready" / "TEST-DM-REPLY-LLM.json")
         ready = self.read_state("ready", "TEST-DM-REPLY-LLM")
-        self.assertEqual(ready["reply"]["reply_text"], "Selam, isteğini aldım.")
-        self.assertEqual(ready["text_content"]["reply_text"], "Selam, isteğini aldım.")
+        self.assertEqual(ready["reply"]["reply_text"], 'Hi, I received your request.')
+        self.assertEqual(ready["text_content"]["reply_text"], 'Hi, I received your request.')
         self.assertEqual(ready["executor_reply"]["llm"]["confidence"], 0.9)

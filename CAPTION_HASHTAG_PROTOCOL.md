@@ -36,17 +36,17 @@ Default caption language: English
 
 Instagram Studio speaks to the global commission audience. That's why the default language in feed post, reel and story texts is English.
 
-### Turkish Content
+### Non-English Content
 
-Turkish caption, Turkish story text or Turkish hashtag can rarely be used.
+Non-English captions, story text, or hashtags can rarely be used.
 
 Rule:
 
 ```text
-Any Turkish public caption/story/reel text requires operator approval.
+Any non-English public caption/story/reel text requires Operator approval.
 ```
 
-Turkish content is not shared automatically.
+Non-English content is not shared automatically.
 
 ### Language Rate
 
@@ -54,7 +54,7 @@ General goal:
 
 ```text
 English: ~90-95%
-Turkish: rare / operator-approved only
+Non-English: rare / operator-approved only
 ```
 
 ## 3. Tone and Style
@@ -228,7 +228,7 @@ The following CTA types require Operator approval:
 - discount/campaign announcement
 - delivery time promise
 - limited quantity printing
-- Turkish CTA
+- Non-English CTA
 - Text implying commission agreement/license
 
 ## 9. Hashtag Guidelines
@@ -245,7 +245,7 @@ Avoid 25-30 hashtag dumps.
 
 The same set of hashtags is not used in every post.
 
-Hashtags are predominantly in English. Turkish hashtags are rare and Operator approved.
+Hashtags are predominantly in English. Non-English hashtags are rare and Operator approved.
 
 ## 10. Hashtag Pools
 
@@ -373,7 +373,7 @@ Posted
 Which vibe next?
 ```
 
-Turkish story text requires Operator approval.
+Non-English story text requires Operator approval.
 
 ## 15. Reel Caption Rules
 
@@ -439,7 +439,7 @@ Executor checks the following before public sharing:
 ```text
 caption exists
 caption language allowed
-Turkish text has operator approval
+Non-English text has Operator approval
 caption safety passed
 hashtags safety passed
 hashtag count within limit

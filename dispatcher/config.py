@@ -31,8 +31,8 @@ QUEUE_STATES = [
 
 HEAVY_PROCESS_PATTERNS = [
     "TheBazaar.exe",
-    "Sekiro",
-    "sekiro.exe",
+    'An axe',
+    'ax.exe',
     "EldenRing",
     "eldenring.exe",
     "renpy",

@@ -14,13 +14,21 @@ class PromptRevision:
 def has_revision_cue(text: str) -> bool:
     lower = _norm(text)
     cue_patterns = [
-        r"\btekrar\b", r"\byeniden\b", r"bir\s+daha", r"baştan", r"bastan",
-        r"revize", r"revizyon", r"yenisini", r"tekrar\s+(?:yap|oluştur|olustur|dene|çiz|ciz)",
-        r"yeniden\s+(?:yap|oluştur|olustur|dene|çiz|ciz)",
-        r"\bagain\b", r"\bretry\b", r"\bredo\b", r"\brevise\b", r"\brevision\b",
-        r"\bregenerate\b", r"\bre-render\b", r"\brerender\b", r"\brework\b",
-        r"try\s+(?:it\s+)?(?:again|with|in)", r"another\s+(?:version|style|try|one)",
-        r"different\s+style\s+(?:again|version)",
+        r"\bagain\b",
+        r"\bretry\b",
+        r"\bredo\b",
+        r"\brevise\b",
+        r"\brevision\b",
+        r"\brecreate\b",
+        r"\breconstruct\b",
+        r"\bregenerate\b",
+        r"\bre-render\b",
+        r"\brerender\b",
+        r"\brework\b",
+        r"\bremake\b",
+        r"try\s+(?:it\s+)?(?:again|with|in)",
+        r"another\s+(?:version|style|try|one)",
+        r"different\s+style\s+(?:again|version)?",
     ]
     return any(re.search(pattern, lower, flags=re.I) for pattern in cue_patterns)
 
@@ -34,44 +42,28 @@ def looks_prompt_revision_request(text: str) -> bool:
     if _looks_like_new_visual_brief(lower):
         return False
 
-    # Size/shape revisions need an explicit comparative/change verb.
-    size_targets = [
-        "göğüs", "gogus", "meme", "breast", "boob", "chest", "bust",
-        "kalça", "kalca", "hip", "hips", "thigh", "uyluk", "bacak", "leg", "legs",
-        "bel", "waist", "fit", "kaslı", "kasli", "muscular", "curvy", "kıvrımlı", "kivrimli",
-        "vücut", "vucut", "body shape",
-    ]
-    if any(target in lower for target in size_targets) and (_wants_bigger(lower) or _wants_smaller(lower) or _wants_body_shape_change(lower)):
+    if any(target in lower for target in _SIZE_TARGETS) and (
+        _wants_bigger(lower) or _wants_smaller(lower) or _wants_body_shape_change(lower)
+    ):
         return True
 
-    # Color changes must be phrased as a change command, not merely a rich new
-    # prompt containing colors such as “kısa kahverengi saçlı ... siyah etek”.
-    color_targets = [
-        "saç", "sac", "hair", "etek", "eteği", "etegi", "skirt",
-        "elbise", "dress", "süveter", "suveter", "top", "ceket", "jacket",
-    ]
-    color_change_cues = ["olsun", "yap", "yapsana", "değiştir", "degistir", "rengini", "rengi"]
-    if _extract_color(lower) and any(target in lower for target in color_targets) and any(cue in lower for cue in color_change_cues):
+    if _extract_color(lower) and any(target in lower for target in _COLOR_TARGETS) and (
+        has_revision_cue(lower) or any(cue in lower for cue in _COLOR_CHANGE_CUES)
+    ):
         return True
 
-    expression_targets = ["ifade", "expression", "gül", "gul", "smile", "gülüms", "gulumse", "şaşır", "sasir", "saskin"]
-    expression_change_cues = ["olsun", "yap", "yapsana", "değiştir", "degistir", "daha"]
-    if any(target in lower for target in expression_targets) and any(cue in lower for cue in expression_change_cues):
+    if any(target in lower for target in _EXPRESSION_TARGETS) and any(cue in lower for cue in _CHANGE_CUES):
         return True
 
-    composition_targets = ["yakın çekim", "yakin cekim", "yakından", "yakindan", "close-up", "close up", "closer", "portrait", "crop", "kadraj"]
-    if any(target in lower for target in composition_targets):
+    if _wants_closer_crop(lower):
         return True
 
-    if _pose_revision_tag(lower) or _camera_revision_tags(lower) or _environment_revision_tag(lower) or _style_mood_revision_tag(lower):
+    if _pose_revision_tag(lower) or _camera_revision_tags(lower) or _environment_revision_tag(lower):
         return True
 
-    return False
+    if _style_mood_revision_tag(lower):
+        return True
 
-
-def _looks_like_new_visual_brief(lower: str) -> bool:
-    if "çizer misin" in lower or "cizer misin" in lower or "çiz" in lower or "ciz" in lower:
-        return len(lower) > 120 or any(token in lower for token in ["arka plan", "genç kadın", "genc kadin", "üzerindeki", "uzerindeki", "kombinasyon", "profil", "duruş", "durus"])
     return False
 
 
@@ -80,44 +72,72 @@ def apply_prompt_revision(base_positive_prompt: str, instruction: str) -> Prompt
     lower = _norm(instruction)
     changes: list[str] = []
 
-    if any(t in lower for t in ["göğüs", "gogus", "meme", "breast", "boob"]):
+    if any(token in lower for token in ["breast", "breasts", "boob", "boobs", "chest", "bust"]):
         if _wants_bigger(lower):
-            prompt, change = _increase_scale_tag(prompt, ["flat chest", "small breasts", "medium breasts", "large breasts", "big breasts", "huge breasts"], default="large breasts")
+            prompt, change = _increase_scale_tag(
+                prompt,
+                ["flat chest", "small breasts", "medium breasts", "large breasts", "big breasts", "huge breasts"],
+                default="large breasts",
+            )
             changes.append(f"breasts:{change}")
         elif _wants_smaller(lower):
-            prompt, change = _decrease_scale_tag(prompt, ["flat chest", "small breasts", "medium breasts", "large breasts", "big breasts", "huge breasts"], default="small breasts")
+            prompt, change = _decrease_scale_tag(
+                prompt,
+                ["flat chest", "small breasts", "medium breasts", "large breasts", "big breasts", "huge breasts"],
+                default="small breasts",
+            )
             changes.append(f"breasts:{change}")
 
-    if any(t in lower for t in ["kalça", "kalca", "hip", "hips"]):
+    if any(token in lower for token in ["hip", "hips"]):
         if _wants_bigger(lower):
-            prompt, change = _increase_scale_tag(prompt, ["narrow hips", "medium hips", "wide hips", "large hips", "huge hips"], default="wide hips")
+            prompt, change = _increase_scale_tag(
+                prompt,
+                ["narrow hips", "medium hips", "wide hips", "large hips", "huge hips"],
+                default="wide hips",
+            )
             changes.append(f"hips:{change}")
         elif _wants_smaller(lower):
-            prompt, change = _decrease_scale_tag(prompt, ["narrow hips", "medium hips", "wide hips", "large hips", "huge hips"], default="narrow hips")
+            prompt, change = _decrease_scale_tag(
+                prompt,
+                ["narrow hips", "medium hips", "wide hips", "large hips", "huge hips"],
+                default="narrow hips",
+            )
             changes.append(f"hips:{change}")
 
-    if any(t in lower for t in ["uyluk", "thigh", "bacak"]):
+    if any(token in lower for token in ["thigh", "thighs", "leg", "legs"]):
         if _wants_bigger(lower):
-            prompt, change = _increase_scale_tag(prompt, ["slender thighs", "medium thighs", "thick thighs", "very thick thighs"], default="thick thighs")
+            prompt, change = _increase_scale_tag(
+                prompt,
+                ["slender thighs", "medium thighs", "thick thighs", "very thick thighs"],
+                default="thick thighs",
+            )
             changes.append(f"thighs:{change}")
         elif _wants_smaller(lower):
-            prompt, change = _decrease_scale_tag(prompt, ["slender thighs", "medium thighs", "thick thighs", "very thick thighs"], default="slender thighs")
+            prompt, change = _decrease_scale_tag(
+                prompt,
+                ["slender thighs", "medium thighs", "thick thighs", "very thick thighs"],
+                default="slender thighs",
+            )
             changes.append(f"thighs:{change}")
 
-    if any(t in lower for t in ["bel", "waist"]):
-        if any(t in lower for t in ["ince", "thin", "slim", "narrow", "daha küçük", "daha kucuk"]):
-            prompt = _replace_or_append(prompt, ["wide waist", "medium waist", "slim waist", "thin waist", "narrow waist"], "thin waist")
-            changes.append("waist:thin waist")
+    if "waist" in lower and any(token in lower for token in ["thin", "slim", "narrow", "smaller", "tighter"]):
+        prompt = _replace_or_append(prompt, ["wide waist", "medium waist", "slim waist", "thin waist", "narrow waist"], "thin waist")
+        changes.append("waist:thin waist")
 
     hair_color = _extract_color(lower)
-    if hair_color and any(t in lower for t in ["saç", "sac", "hair"]):
+    if hair_color and "hair" in lower:
         prompt = _replace_or_append(prompt, _hair_color_tags(), f"{hair_color} hair")
         changes.append(f"hair_color:{hair_color} hair")
 
     clothing_color = _extract_color(lower)
     clothing_targets = {
-        "etek": "skirt", "skirt": "skirt", "elbise": "dress", "dress": "dress",
-        "süveter": "sweater", "suveter": "sweater", "top": "top", "ceket": "jacket", "jacket": "jacket",
+        "skirt": "skirt",
+        "dress": "dress",
+        "sweater": "sweater",
+        "top": "top",
+        "jacket": "jacket",
+        "shirt": "shirt",
+        "tie": "tie",
     }
     for needle, item in clothing_targets.items():
         if clothing_color and needle in lower:
@@ -125,11 +145,19 @@ def apply_prompt_revision(base_positive_prompt: str, instruction: str) -> Prompt
             changes.append(f"{item}_color:{clothing_color} {item}")
             break
 
-    if any(t in lower for t in ["gül", "gul", "smile", "gülüms", "gulumse"]):
-        prompt = _replace_or_append(prompt, ["not smiling", "serious expression", "neutral expression", "smile", "smiling", "big smile"], "smile")
+    if any(token in lower for token in ["smile", "smiling", "grin"]):
+        prompt = _replace_or_append(
+            prompt,
+            ["not smiling", "serious expression", "neutral expression", "smile", "smiling", "big smile"],
+            "smile",
+        )
         changes.append("expression:smile")
-    elif any(t in lower for t in ["şaşır", "sasir", "şaskın", "saskin", "surprised"]):
-        prompt = _replace_or_append(prompt, ["neutral expression", "smile", "smiling", "surprised expression", "wide eyes"], "surprised expression, wide eyes")
+    elif any(token in lower for token in ["surprised", "wide eyes", "shock", "shocked"]):
+        prompt = _replace_or_append(
+            prompt,
+            ["neutral expression", "smile", "smiling", "surprised expression", "wide eyes"],
+            "surprised expression, wide eyes",
+        )
         changes.append("expression:surprised")
 
     body_shape = _body_shape_revision_tag(lower)
@@ -162,7 +190,33 @@ def apply_prompt_revision(base_positive_prompt: str, instruction: str) -> Prompt
 
     if not changes:
         return None
-    return PromptRevision(kind="prompt_parameter_revision", patched_positive_prompt=_dedupe_commas(prompt), applied_changes=changes)
+    return PromptRevision("prompt_parameter_revision", _dedupe_commas(prompt), changes)
+
+
+_SIZE_TARGETS = [
+    "breast",
+    "breasts",
+    "boob",
+    "boobs",
+    "chest",
+    "bust",
+    "hip",
+    "hips",
+    "thigh",
+    "thighs",
+    "leg",
+    "legs",
+    "waist",
+    "body shape",
+    "body",
+    "curvy",
+    "muscular",
+    "fit",
+]
+_COLOR_TARGETS = ["hair", "skirt", "dress", "sweater", "top", "jacket", "shirt", "tie"]
+_COLOR_CHANGE_CUES = ["be", "make", "change", "color", "recolor", "turn", "use"]
+_CHANGE_CUES = ["be", "make", "change", "more", "less", "turn"]
+_EXPRESSION_TARGETS = ["expression", "smile", "smiling", "grin", "surprised", "wide eyes"]
 
 
 def _norm(text: str) -> str:
@@ -173,306 +227,324 @@ def _strip_lora(prompt: str) -> str:
     return re.sub(r"^\s*<lora:[^>]+>\s*,?\s*", "", str(prompt or "")).strip()
 
 
+def _looks_like_new_visual_brief(lower: str) -> bool:
+    if len(lower) <= 120:
+        return False
+    draw_terms = ["draw", "create", "generate", "make an image", "make a picture", "can you draw"]
+    visual_terms = ["background", "young woman", "character", "wearing", "profile", "standing", "sitting", "scene"]
+    return any(term in lower for term in draw_terms) and any(term in lower for term in visual_terms)
+
+
 def _has_direct_change_command(lower: str) -> bool:
-    return any(t in lower for t in [
-        "olsun", "yap", "yapsana", "versin", "değiştir", "degistir", "ekle", "çevir", "cevir",
-        "make her", "make it", "change the", "turn her", "put her", "add ", "use a ", "zoom ",
-    ])
+    return any(
+        token in lower
+        for token in [
+            "make her",
+            "make him",
+            "make it",
+            "make the",
+            "change the",
+            "turn her",
+            "turn him",
+            "put her",
+            "put him",
+            "add ",
+            "get ",
+            "use a ",
+            "zoom ",
+            "let her",
+            "let him",
+            "pose ",
+        ]
+    )
 
 
 def _wants_bigger(lower: str) -> bool:
-    return any(t in lower for t in [
-        "daha büyük", "daha buyuk", "büyüt", "buyut", "arttır", "artir", "daha geniş", "daha genis",
-        "larger", "bigger", "increase", "huge", "büyük olsun", "buyuk olsun", "wider", "thicker",
-        "longer", "more busty",
-    ])
+    return any(
+        token in lower
+        for token in ["larger", "bigger", "increase", "huge", "wider", "thicker", "longer", "more busty", "enlarge", "large"]
+    )
 
 
 def _wants_smaller(lower: str) -> bool:
-    return any(t in lower for t in ["daha küçük", "daha kucuk", "küçült", "kucult", "azalt", "smaller", "decrease", "small", "küçük olsun", "kucuk olsun"])
+    return any(token in lower for token in ["smaller", "decrease", "reduce", "small", "tiny", "narrower", "slimmer", "less"])
 
 
 def _wants_body_shape_change(lower: str) -> bool:
-    return any(t in lower for t in [
-        "ince", "thin", "slim", "narrow", "fit", "kaslı", "kasli", "muscular",
-        "kıvrımlı", "kivrimli", "curvy", "vücut hatları", "vucut hatlari", "body shape",
-        "more defined", "belirgin",
-    ])
+    return any(token in lower for token in ["thin", "slim", "narrow", "fit", "muscular", "curvy", "body shape", "more defined"])
 
 
 def _wants_closer_crop(lower: str) -> bool:
-    return any(t in lower for t in [
-        "daha yakın çekim", "daha yakin cekim", "yakın çekim", "yakin cekim",
-        "yakından", "yakindan", "close-up", "close up", "closer", "closer shot",
-        "portrait crop", "tight crop", "yakın kadraj", "yakin kadraj",
-    ])
+    return any(
+        token in lower
+        for token in [
+            "closer shot",
+            "close-up",
+            "close up",
+            "closer",
+            "portrait crop",
+            "tight crop",
+            "zoom in",
+            "upper body",
+        ]
+    )
 
 
 def _apply_closeup_crop(prompt: str) -> str:
-    remove_tags = [
-        "full body shot", "full-body shot", "full body", "whole body", "long shot",
-        "wide shot", "distant shot", "far shot", "detailed background",
-        "atmospheric perspective", "environmental shot",
-    ]
-    prompt = _remove_tags(prompt, remove_tags)
-    # Put framing first so the generator sees the composition constraint before
-    # older scene/detail tags. Replacing alone is not enough; old prompts often
-    # contain many background/cinematic tags that pull the camera back.
-    return _prepend_tags(prompt, ["close-up portrait", "upper body framing", "tight crop", "subject fills the frame"])
-
-
-def _apply_camera_revision(prompt: str, tag: str) -> str:
-    if tag == "full body shot":
-        prompt = _remove_tags(prompt, ["close-up portrait", "upper body framing", "tight crop", "portrait crop"])
-    elif tag == "wide shot":
-        prompt = _remove_tags(prompt, ["close-up portrait", "upper body framing", "tight crop"])
-    return _replace_or_append(prompt, _camera_conflict_tags(tag), tag)
-
-
-def _increase_scale_tag(prompt: str, scale: list[str], *, default: str) -> tuple[str, str]:
-    found_idx = _find_first_tag(prompt, scale)
-    if found_idx is None:
-        return _append_tag(prompt, default), default
-    idx, tag = found_idx
-    next_tag = scale[min(len(scale) - 1, idx + 1)]
-    return _replace_tag(prompt, tag, next_tag), f"{tag}->{next_tag}"
-
-
-def _decrease_scale_tag(prompt: str, scale: list[str], *, default: str) -> tuple[str, str]:
-    found_idx = _find_first_tag(prompt, scale)
-    if found_idx is None:
-        return _append_tag(prompt, default), default
-    idx, tag = found_idx
-    next_tag = scale[max(0, idx - 1)]
-    return _replace_tag(prompt, tag, next_tag), f"{tag}->{next_tag}"
-
-
-def _find_first_tag(prompt: str, tags: list[str]) -> tuple[int, str] | None:
-    lower = prompt.casefold()
-    for idx, tag in enumerate(tags):
-        if re.search(rf"(?<![a-z0-9_]){re.escape(tag.casefold())}(?![a-z0-9_])", lower):
-            return idx, tag
-    return None
-
-
-def _replace_tag(prompt: str, old: str, new: str) -> str:
-    return re.sub(rf"(?<![A-Za-z0-9_]){re.escape(old)}(?![A-Za-z0-9_])", new, prompt, count=1, flags=re.I)
-
-
-def _append_tag(prompt: str, tag: str) -> str:
-    return f"{prompt.rstrip(' ,')}, {tag}" if prompt.strip() else tag
-
-
-def _remove_tags(prompt: str, tags: list[str]) -> str:
-    parts = [p.strip() for p in prompt.split(",") if p.strip()]
-    remove = {tag.casefold() for tag in tags}
-    return ", ".join(part for part in parts if part.casefold() not in remove)
-
-
-def _prepend_tags(prompt: str, tags: list[str]) -> str:
-    existing = [p.strip() for p in prompt.split(",") if p.strip()]
-    result: list[str] = []
-    seen: set[str] = set()
-    for part in [*tags, *existing]:
-        key = part.casefold()
-        if key in seen:
-            continue
-        result.append(part)
-        seen.add(key)
-    return ", ".join(result)
-
-
-def _replace_or_append(prompt: str, old_tags: list[str], new_tag: str) -> str:
-    found = _find_first_tag(prompt, old_tags)
-    if found is None:
-        return _append_tag(prompt, new_tag)
-    return _replace_tag(prompt, found[1], new_tag)
+    prompt = _remove_tags(
+        prompt,
+        [
+            "full body shot",
+            "full-body shot",
+            "full body",
+            "whole body",
+            "long shot",
+            "wide shot",
+            "distant shot",
+            "far shot",
+            "detailed background",
+            "atmospheric perspective",
+            "environmental shot",
+        ],
+    )
+    prompt = _replace_or_append(
+        prompt,
+        ["close-up portrait", "upper body framing", "tight crop"],
+        "close-up portrait, upper body framing, tight crop, subject fills the frame",
+    )
+    return _move_prefix(prompt, "close-up portrait, upper body framing, tight crop, subject fills the frame")
 
 
 def _body_shape_revision_tag(lower: str) -> str | None:
-    if any(t in lower for t in ["kıvrımlı", "kivrimli", "curvy"]):
+    if "curvy" in lower:
         return "curvy body"
-    if any(t in lower for t in ["fit"]):
-        return "fit body"
-    if any(t in lower for t in ["kaslı", "kasli", "muscular"]):
+    if "muscular" in lower:
         return "muscular body"
-    if any(t in lower for t in ["vücut hatları", "vucut hatlari", "body shape", "more defined", "belirgin"]):
-        return "defined body shape"
-    if any(t in lower for t in ["bacakları daha uzun", "bacaklari daha uzun", "legs longer", "longer legs"]):
-        return "long legs"
+    if any(token in lower for token in ["thin", "slim", "narrow"]):
+        return "slim body"
+    if "fit" in lower or "defined" in lower:
+        return "fit body"
     return None
 
 
-def _body_shape_tags() -> list[str]:
-    return ["curvy body", "fit body", "muscular body", "defined body shape", "long legs"]
-
-
 def _pose_revision_tag(lower: str) -> str | None:
-    pose_map = [
-        (["oturur", "otursun", "oturarak", "sitting", "make her sit"], "sitting pose"),
-        (["ayakta", "standing"], "standing pose"),
-        (["uzanmış", "uzanmis", "lying down"], "lying down pose"),
-        (["yan dön", "yan don", "sideways", "turn her sideways"], "sideways pose"),
-        (["arkasını dön", "arkasini don", "from behind", "back view"], "from behind pose"),
-        (["kameraya baksın", "kameraya baksin", "face the camera"], "facing camera"),
-        (["geriye çevir", "geriye cevir", "look back"], "looking back over shoulder"),
-        (["elleri belinde", "hands on hips"], "hands on hips"),
-        (["kollarını çapraz", "kollarini capraz", "arms crossed"], "arms crossed"),
-        (["duvara yaslan", "lean against the wall"], "leaning against wall"),
-        (["diz çö", "diz cok", "kneel"], "kneeling pose"),
-        (["yürü", "yuru", "walking"], "walking pose"),
-        (["dinamik poz", "dynamic pose"], "dynamic pose"),
+    mapping = [
+        (["sitting down", "sit down", "sitting pose", "seated"], "sitting pose"),
+        (["standing", "stand up", "standing pose"], "standing pose"),
+        (["lying down", "lying on", "reclining"], "lying pose"),
+        (["kneeling"], "kneeling pose"),
+        (["crouching", "squatting"], "crouching pose"),
+        (["looking back", "over the shoulder"], "looking back over shoulder"),
     ]
-    if "poz" in lower or "pose" in lower:
-        if any(t in lower for t in ["değiştir", "degistir", "change"]):
-            return "dynamic pose"
-    for needles, tag in pose_map:
+    for needles, tag in mapping:
         if any(needle in lower for needle in needles):
             return tag
     return None
 
 
-def _pose_tags() -> list[str]:
-    return [
-        "sitting pose", "standing pose", "lying down pose", "sideways pose", "from behind pose",
-        "facing camera", "looking back over shoulder", "hands on hips", "arms crossed",
-        "leaning against wall", "kneeling pose", "walking pose", "dynamic pose",
-    ]
-
-
 def _camera_revision_tags(lower: str) -> list[str]:
     tags: list[str] = []
-    if any(t in lower for t in ["tam boy", "full body"]):
-        tags.append("full body shot")
-    if any(t in lower for t in ["geniş açı", "genis aci", "wide shot", "zoom out", "uzaklaştır", "uzaklastir"]):
-        tags.append("wide shot")
-    if any(t in lower for t in ["alttan açı", "alttan aci", "low angle", "camera lower", "kamera daha aşağı", "kamera daha asagi"]):
+    if "low angle" in lower:
         tags.append("low angle")
-    if any(t in lower for t in ["üstten açı", "ustten aci", "high angle", "camera higher", "kamera daha yukarı", "kamera daha yukari"]):
+    if "high angle" in lower:
         tags.append("high angle")
-    if any(t in lower for t in ["yan profil", "side view"]):
+    if "side view" in lower:
         tags.append("side view")
-    if any(t in lower for t in ["arkadan görünüm", "arkadan gorunum", "back view", "from behind"]):
-        tags.append("back view")
+    if "front view" in lower:
+        tags.append("front view")
+    if "full body" in lower or "whole body" in lower:
+        tags.append("full body shot")
+    if "dutch angle" in lower:
+        tags.append("dutch angle")
     return tags
 
 
-def _camera_tags() -> list[str]:
-    return ["full body shot", "wide shot", "low angle", "high angle", "side view", "back view", "close-up portrait", "upper body framing", "tight crop"]
-
-
-def _camera_conflict_tags(tag: str) -> list[str]:
-    if tag in {"low angle", "high angle"}:
-        return ["low angle", "high angle"]
-    if tag in {"side view", "back view"}:
-        return ["side view", "back view", "facing camera"]
-    if tag in {"full body shot", "wide shot"}:
-        return ["full body shot", "wide shot", "close-up portrait", "upper body framing", "tight crop"]
-    return _camera_tags()
-
-
 def _environment_revision_tag(lower: str) -> str | None:
-    if any(t in lower for t in ["beyaz arka plan", "white background"]):
-        return "plain white background"
-    if any(t in lower for t in ["plaj", "beach"]):
-        return "beach setting"
-    if any(t in lower for t in ["yağmurlu sokak", "yagmurlu sokak", "rainy street"]):
-        return "rainy street setting"
-    if any(t in lower for t in ["neon şehir", "neon sehir", "neon city"]):
-        return "neon city setting"
-    if any(t in lower for t in ["yatak odası", "yatak odasi", "bedroom"]):
-        return "bedroom setting"
-    if any(t in lower for t in ["koridor", "corridor"]):
-        return "corridor setting"
-    if any(t in lower for t in ["stüdyo", "studyo", "studio"]):
-        return "studio setting"
-    if any(t in lower for t in ["gece şehir", "gece sehir", "nighttime city"]):
-        return "nighttime city setting"
-    if "arka plan" in lower or "mekan" in lower or "background" in lower or "setting" in lower:
-        if any(t in lower for t in ["değiştir", "degistir", "change"]):
-            return "new background"
+    mapping = [
+        (["beach", "seaside", "shore"], "beach setting"),
+        (["studio"], "studio setting"),
+        (["city", "street"], "city street"),
+        (["bedroom", "bed"], "bedroom setting"),
+        (["forest"], "forest setting"),
+        (["subway", "metro"], "subway setting"),
+        (["classroom"], "classroom setting"),
+    ]
+    for needles, tag in mapping:
+        if any(needle in lower for needle in needles):
+            return tag
     return None
+
+
+def _style_mood_revision_tag(lower: str) -> str | None:
+    mapping = [
+        (["cinematic"], "cinematic lighting"),
+        (["dramatic"], "dramatic lighting"),
+        (["moody"], "moody atmosphere"),
+        (["soft lighting"], "soft lighting"),
+        (["neon"], "neon lighting"),
+        (["warm lighting"], "warm lighting"),
+        (["dark mood", "darker"], "dark mood"),
+    ]
+    for needles, tag in mapping:
+        if any(needle in lower for needle in needles):
+            return tag
+    return None
+
+
+def _replace_or_append(prompt: str, existing_tags: list[str], new_tag: str) -> str:
+    parts = _split_tags(prompt)
+    lowered_existing = {tag.casefold() for tag in existing_tags}
+    replaced = False
+    result: list[str] = []
+    for part in parts:
+        if part.casefold() in lowered_existing:
+            if not replaced:
+                result.extend(_split_tags(new_tag))
+                replaced = True
+            continue
+        result.append(part)
+    if not replaced:
+        result.extend(_split_tags(new_tag))
+    return ", ".join(result)
+
+
+def _increase_scale_tag(prompt: str, scale: list[str], default: str) -> tuple[str, str]:
+    parts = _split_tags(prompt)
+    scale_keys = [item.casefold() for item in scale]
+    for part in parts:
+        key = part.casefold()
+        if key in scale_keys:
+            idx = scale_keys.index(key)
+            replacement = scale[min(idx + 1, len(scale) - 1)]
+            return _replace_or_append(prompt, scale, replacement), f"{part}->{replacement}"
+    return _replace_or_append(prompt, scale, default), f"added->{default}"
+
+
+def _decrease_scale_tag(prompt: str, scale: list[str], default: str) -> tuple[str, str]:
+    parts = _split_tags(prompt)
+    scale_keys = [item.casefold() for item in scale]
+    for part in parts:
+        key = part.casefold()
+        if key in scale_keys:
+            idx = scale_keys.index(key)
+            replacement = scale[max(idx - 1, 0)]
+            return _replace_or_append(prompt, scale, replacement), f"{part}->{replacement}"
+    return _replace_or_append(prompt, scale, default), f"added->{default}"
+
+
+def _replace_clothing_color(prompt: str, item: str, color: str) -> str:
+    pattern = re.compile(rf"\b(?:{'|'.join(map(re.escape, _colors()))})\s+{re.escape(item)}\b", flags=re.I)
+    replacement = f"{color} {item}"
+    if pattern.search(prompt):
+        return pattern.sub(replacement, prompt, count=1)
+    return _replace_or_append(prompt, [item], replacement)
+
+
+def _apply_camera_revision(prompt: str, tag: str) -> str:
+    if tag == "full body shot":
+        prompt = _remove_tags(prompt, ["close-up portrait", "upper body framing", "tight crop", "subject fills the frame"])
+        return _replace_or_append(prompt, ["full body shot", "close-up portrait"], tag)
+    if tag in {"low angle", "high angle"}:
+        return _replace_or_append(prompt, ["low angle", "high angle"], tag)
+    if tag in {"side view", "front view"}:
+        return _replace_or_append(prompt, ["side view", "front view"], tag)
+    return _replace_or_append(prompt, ["dutch angle"], tag)
+
+
+def _remove_tags(prompt: str, remove_tags: list[str]) -> str:
+    remove = {tag.casefold() for tag in remove_tags}
+    return ", ".join(part for part in _split_tags(prompt) if part.casefold() not in remove)
+
+
+def _move_prefix(prompt: str, prefix: str) -> str:
+    prefix_parts = _split_tags(prefix)
+    prefix_keys = {part.casefold() for part in prefix_parts}
+    rest = [part for part in _split_tags(prompt) if part.casefold() not in prefix_keys]
+    return ", ".join(prefix_parts + rest)
+
+
+def _dedupe_commas(prompt: str) -> str:
+    seen: set[str] = set()
+    result: list[str] = []
+    for part in _split_tags(prompt):
+        key = part.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(part)
+    return ", ".join(result)
+
+
+def _split_tags(prompt: str) -> list[str]:
+    return [part.strip() for part in str(prompt or "").split(",") if part.strip()]
+
+
+def _extract_color(lower: str) -> str | None:
+    for color in _colors():
+        if re.search(rf"\b{re.escape(color)}\b", lower):
+            return color
+    return None
+
+
+def _colors() -> list[str]:
+    return [
+        "black",
+        "white",
+        "red",
+        "blue",
+        "green",
+        "pink",
+        "purple",
+        "yellow",
+        "orange",
+        "brown",
+        "blonde",
+        "silver",
+        "gray",
+        "grey",
+        "neon blue",
+        "dark black",
+    ]
+
+
+def _hair_color_tags() -> list[str]:
+    return [f"{color} hair" for color in _colors()]
+
+
+def _body_shape_tags() -> list[str]:
+    return ["slim body", "curvy body", "muscular body", "fit body"]
+
+
+def _pose_tags() -> list[str]:
+    return [
+        "standing pose",
+        "sitting pose",
+        "lying pose",
+        "kneeling pose",
+        "crouching pose",
+        "looking back over shoulder",
+    ]
 
 
 def _environment_tags() -> list[str]:
     return [
-        "plain white background", "beach setting", "rainy street setting", "neon city setting",
-        "bedroom setting", "corridor setting", "studio setting", "nighttime city setting", "new background",
+        "beach setting",
+        "studio setting",
+        "city street",
+        "bedroom setting",
+        "forest setting",
+        "subway setting",
+        "classroom setting",
     ]
-
-
-def _style_mood_revision_tag(lower: str) -> str | None:
-    if any(t in lower for t in ["daha gerçekçi", "daha gercekci", "more realistic"]):
-        return "realistic rendering"
-    if any(t in lower for t in ["daha anime", "more anime"]):
-        return "anime style"
-    if any(t in lower for t in ["sinematik", "cinematic"]):
-        return "cinematic lighting"
-    if any(t in lower for t in ["daha karanlık", "daha karanlik", "make it darker", "scene darker"]):
-        return "dark mood"
-    if any(t in lower for t in ["soft ışık", "soft isik", "softer lighting", "soft lighting"]):
-        return "soft lighting"
-    if any(t in lower for t in ["dramatik ışık", "dramatik isik", "dramatic lighting"]):
-        return "dramatic lighting"
-    if any(t in lower for t in ["renkleri daha canlı", "renkleri daha canli", "more vibrant", "vibrant colors"]):
-        return "vibrant colors"
-    if any(t in lower for t in ["pastel", "pastel tones"]):
-        return "pastel color palette"
-    if any(t in lower for t in ["neon ışık", "neon isik", "add neon lights"]):
-        return "neon lighting"
-    if any(t in lower for t in ["güneşli", "gunesli", "sunny"]):
-        return "sunny lighting"
-    if any(t in lower for t in ["gece", "nighttime"]):
-        return "nighttime mood"
-    return None
 
 
 def _style_mood_tags() -> list[str]:
     return [
-        "realistic rendering", "anime style", "cinematic lighting", "dark mood", "soft lighting",
-        "dramatic lighting", "vibrant colors", "pastel color palette", "neon lighting",
-        "sunny lighting", "nighttime mood",
+        "cinematic lighting",
+        "dramatic lighting",
+        "moody atmosphere",
+        "soft lighting",
+        "neon lighting",
+        "warm lighting",
+        "dark mood",
     ]
-
-
-def _extract_color(lower: str) -> str | None:
-    colors = {
-        "siyah": "black", "black": "black", "beyaz": "white", "white": "white",
-        "kırmızı": "red", "kirmizi": "red", "red": "red", "mavi": "blue", "blue": "blue",
-        "sarı": "yellow", "sari": "yellow", "yellow": "yellow", "yeşil": "green", "yesil": "green", "green": "green",
-        "pembe": "pink", "pink": "pink", "mor": "purple", "purple": "purple", "turuncu": "orange", "orange": "orange",
-        "gri": "gray", "gray": "gray", "grey": "gray", "platin": "platinum", "platinum": "platinum",
-        "neon mavi": "neon blue", "neon blue": "neon blue",
-    }
-    for key in sorted(colors, key=len, reverse=True):
-        if key in lower:
-            return colors[key]
-    return None
-
-
-def _hair_color_tags() -> list[str]:
-    colors = ["black", "white", "red", "blue", "yellow", "green", "pink", "purple", "orange", "gray", "grey", "platinum", "neon blue"]
-    return [f"{color} hair" for color in colors]
-
-
-def _replace_clothing_color(prompt: str, item: str, color: str) -> str:
-    color_words = "black|white|red|blue|yellow|green|pink|purple|orange|gray|grey|platinum|neon blue"
-    pattern = rf"(?<![A-Za-z0-9_])(?:{color_words})\s+{re.escape(item)}(?![A-Za-z0-9_])"
-    replacement = f"{color} {item}"
-    if re.search(pattern, prompt, flags=re.I):
-        return re.sub(pattern, replacement, prompt, count=1, flags=re.I)
-    return _append_tag(prompt, replacement)
-
-
-def _dedupe_commas(prompt: str) -> str:
-    parts: list[str] = []
-    seen: set[str] = set()
-    for part in [p.strip() for p in prompt.split(",")]:
-        if not part:
-            continue
-        key = part.casefold()
-        if key in seen:
-            continue
-        parts.append(part)
-        seen.add(key)
-    return ", ".join(parts)

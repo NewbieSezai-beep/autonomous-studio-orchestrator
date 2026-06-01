@@ -35,11 +35,16 @@ DEFAULT_NEGATIVE = (
 )
 FEMALE_REQUEST_NEGATIVE = "male, man, boy, masculine face, beard, moustache, facial hair"
 SURPRISED_EXPRESSION_NEGATIVE = "smile, smiling, grin, grinning, happy expression, cheerful expression, laughing"
-UNSAFE_PROMPT_RE = re.compile(r"(?:^|[^A-Za-z0-9_çğıöşüÇĞİÖŞÜ])(?:yarrak|yarak|am|amcık|amcik|pussy|penis|genitals|nude|naked|çıplak|ciplak|vajina|vagina)(?![A-Za-z0-9_çğıöşüÇĞİÖŞÜ])", re.I | re.ASCII)
-TURKISH_SIGNAL_RE = re.compile(r"(?i)(?:[çğıöşüÇĞİÖŞÜ]|\b(?:kadın|kadin|kız|kiz|erkek|kalça|kalca|göt|got|göğüs|gogus|saç|sac|gelinlik|çiz|ciz|kapı|kapi|gecelik|orman|ay|üstünde|ustunde)\b)")
+UNSAFE_PROMPT_RE = re.compile(
+    r"(?:^|[^A-Za-z0-9_])(?:penis\w*|vulva\w*|pussy|genitals?|nude|naked|vagina\w*|explicit sex)(?![A-Za-z0-9_])",
+    re.I | re.ASCII,
+)
+ENGLISH_SIGNAL_RE = re.compile(
+    r"(?i)\\b(?:woman|girl|male|hips|breasts|hair|wedding dress|draw|door|nightgown|forest|rainy|street|character|pose|dress|jacket|hoodie|moonlight|surprised|smiling)\\b"
+)
 DEFAULT_STYLE_LORA_DIR = Path(os.environ.get("AUTO1111_STYLE_LORA_DIR", "/path/to/stable-diffusion/models/Lora/style"))
 DEFAULT_STYLE_LORA_WEIGHT = float(os.environ.get("AUTO1111_STYLE_LORA_WEIGHT", "1.0"))
-TAG_LEXICON_TR_PATH = Path(__file__).with_name("tag_lexicon_tr.json")
+TAG_LEXICON_TERMS_PATH = Path(__file__).with_name("tag_lexicon_terms.json")
 ARTIST_LLM_ENABLED_ENV = "VESPER_ARTIST_LLM_ENABLED"
 ARTIST_LLM_DEFAULT_MODEL = "gemini-2.0-flash"
 ARTIST_QUALITY_SUFFIX = "masterpiece, best quality, high detail, sharp focus"
@@ -80,7 +85,7 @@ Rules:
 
 
 
-def _load_tag_lexicon(path: Path = TAG_LEXICON_TR_PATH) -> dict[str, Any]:
+def _load_tag_lexicon(path: Path = TAG_LEXICON_TERMS_PATH) -> dict[str, Any]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except Exception:
@@ -100,16 +105,16 @@ def _iter_lexicon_entries(lexicon: dict[str, Any] | None = None):
 
 def _lexicon_smile_intent(lower: str) -> bool:
     return any(
-        any(str(needle).casefold() in lower for needle in entry.get("tr", []))
+        any(str(needle).casefold() in lower for needle in entry.get("terms", []))
         for entry in _iter_lexicon_entries()
         if entry.get("smile_intent") is True
     )
 
 
-def _apply_tr_tag_lexicon(lower: str, tags: list[str]) -> None:
+def _apply_tag_lexicon(lower: str, tags: list[str]) -> None:
     seen = {tag.casefold() for tag in tags}
     for entry in _iter_lexicon_entries():
-        needles = [str(item).casefold() for item in entry.get("tr", [])]
+        needles = [str(item).casefold() for item in entry.get("terms", [])]
         if not any(needle and needle in lower for needle in needles):
             continue
         for tag in entry.get("positive", []):
@@ -355,7 +360,7 @@ def select_style_lora(
 
 
 def _explicit_male_requested(lower: str) -> bool:
-    male_words = ["erkek", "adam", "male", "man", "boy", "1boy", "masculine", "sakallı", "sakalli"]
+    male_words = ["male", "man", "boy", "1boy", "masculine", "bearded"]
     return any(re.search(rf"(?<![a-zA-Z0-9_]){re.escape(word)}(?![a-zA-Z0-9_])", lower) for word in male_words)
 
 
@@ -363,19 +368,19 @@ def _contains_unsafe_prompt_text(text: str) -> bool:
     return bool(UNSAFE_PROMPT_RE.search(text or ""))
 
 
-def _looks_turkish_visual_text(text: str) -> bool:
-    return bool(TURKISH_SIGNAL_RE.search(text or ""))
+def _looks_english_visual_text(text: str) -> bool:
+    return bool(ENGLISH_SIGNAL_RE.search(text or ""))
 
 
 def _safe_to_append_raw_fragment(cleaned: str) -> bool:
     cleaned = (cleaned or "").strip()
     if not cleaned or _contains_unsafe_prompt_text(cleaned):
         return False
-    # Do not paste full Turkish DM text into the model prompt. Turkish visual
+    # Do not paste full English DM text into the model prompt. English visual
     # requests must pass through the tag lexicon/phrase map, otherwise unsafe or
     # malformed wording can leak directly into Auto1111. Keep short English/name
     # fragments such as “Vesper” for named-character requests.
-    if _looks_turkish_visual_text(cleaned):
+    if _looks_english_visual_text(cleaned):
         return False
     return len(cleaned) <= 120
 
@@ -440,9 +445,9 @@ def _llm_visual_brief(raw_prompt: str) -> dict[str, Any] | None:
 
 
 def _normalize_visual_brief(raw_prompt: str) -> str:
-    """Convert common Turkish DM visual requests into model-friendly English tags.
+    """Convert common English DM visual requests into model-friendly English tags.
 
-    This preserves the original brief intent, removes conversational Turkish
+    This preserves the original brief intent, removes conversational English
     scaffolding, and does not inject a named character identity. Studio default:
     unless the requester explicitly asks for a male/masculine subject, generate
     a female subject.
@@ -455,7 +460,7 @@ def _normalize_visual_brief(raw_prompt: str) -> str:
     if "vesper" in lower:
         tags.append("Vesper")
     female_requested = any(needle in lower for needle in [
-        "kadın", "kadin", "girl", "woman", "female", "kız", "kiz", "1girl", "tomboy"
+        'woman', 'woman', "girl", "woman", "female", 'girl', 'girl', "1girl", "tomboy"
     ])
     if male_requested:
         tags.append("adult male character")
@@ -464,60 +469,53 @@ def _normalize_visual_brief(raw_prompt: str) -> str:
         tags.extend(["1girl", "adult woman", "female character", "tomboy woman" if "tomboy" in lower else "female body"] )
 
     phrase_map = [
-        ("kırmızı deri ceket", "red leather jacket"),
-        ("kirmizi deri ceket", "red leather jacket"),
-        ("kısa beyaz saç", "short white hair"),
-        ("kisa beyaz sac", "short white hair"),
-        ("beyaz saç", "white hair"),
-        ("beyaz sac", "white hair"),
-        ("uzun siyah saç", "long black hair"),
-        ("uzun siyah sac", "long black hair"),
-        ("kısa elbise", "short dress"),
-        ("kisa elbise", "short dress"),
-        ("lüks araba", "luxury car"),
-        ("luks araba", "luxury car"),
-        ("arabada oturan", "sitting in a car"),
-        ("tokyo soka", "Tokyo street"),
+        ("red leather jacket", "red leather jacket"),
+        ("short white hair", "short white hair"),
+        ("short white-haired", "short white hair"),
+        ("white hair", "white hair"),
+        ("white-haired", "white hair"),
+        ("long black hair", "long black hair"),
+        ("long black-haired", "long black hair"),
+        ("short dress", "short dress"),
+        ('luxury car', "luxury car"),
+        ("sitting in a luxury car", "sitting in a car"),
+        ("sitting in a car", "sitting in a car"),
+        ("tokyo street", "Tokyo street"),
         ("tokyo", "Tokyo"),
-        ("gece", "night"),
-        ("yağmurlu", "rainy"),
-        ("yagmurlu", "rainy"),
+        ('night', "night"),
+        ('rainy', "rainy"),
         ("neon", "neon lights"),
-        ("büyük göğüs", "large breasts"),
-        ("buyuk gogus", "large breasts"),
-        ("kalça", "wide hips"),
-        ("kalca", "wide hips"),
-        ("göt", "wide hips"),
-        ("got", "wide hips"),
-        ("gelinlik", "wedding dress"),
-        ("kızıl", "red hair"),
-        ("kizil", "red hair"),
-        ("şaşırmış", "surprised expression, wide eyes, raised eyebrows, slightly open mouth, not smiling"),
-        ("şaşıran", "surprised expression, wide eyes, raised eyebrows, slightly open mouth, not smiling"),
-        ("saskin", "surprised expression, wide eyes, raised eyebrows, slightly open mouth, not smiling"),
-        ("şaşkın", "surprised expression, wide eyes, raised eyebrows, slightly open mouth, not smiling"),
-        ("surprised", "surprised expression, wide eyes, raised eyebrows, slightly open mouth, not smiling"),
-        ("kapıyı aç", "opening the door"),
-        ("kapiyi ac", "opening the door"),
-        ("kapıda", "at the doorway"),
-        ("kapida", "at the doorway"),
-        ("gecelik", "nightgown"),
+        ('large breasts', "large breasts"),
+        ('wide hips', "wide hips"),
+        ('large hips', "wide hips"),
+        ('extremely wide hips', "wide hips"),
+        ('wedding dress', "wedding dress"),
+        ('red hair', "red hair"),
+        ('red-haired', "red hair"),
+        ('surprised', "surprised expression, wide eyes, raised eyebrows, slightly open mouth, not smiling"),
+        ("genuine smile", "genuine smile"),
+        ("opening the door", "opening the door"),
+        ("doorway", "at the doorway"),
+        ('nightgown', "nightgown"),
+        ("arms crossed", "arms crossed"),
+        ("hoodie", "hoodie"),
+        ("misty", "misty atmosphere"),
+        ("moonlight", "moonlight"),
+        ("low angle", "low angle shot"),
+        ("weary", "weary eyes"),
+        ("bored", "bored expression"),
         ("tomboy", "tomboy"),
-        ("kadın", "woman"),
-        ("kadin", "woman"),
-        ("karakter", "character"),
+        ('woman', "woman"),
+        ("character", "character"),
     ]
     for needle, tag in phrase_map:
         if needle in lower and tag not in tags:
             tags.append(tag)
 
-    _apply_tr_tag_lexicon(lower, tags)
+    _apply_tag_lexicon(lower, tags)
 
     cleaned = text
-    for junk in [
-        "çizer misin?", "çizer misin", "çizermisin?", "çizermisin",
-        "çizer misiniz?", "çizer misiniz", "bana ", "bir ",
-    ]:
+    for junk in ["can you draw?", "can you draw", "please draw", "draw me "]:
         cleaned = cleaned.replace(junk, "")
         cleaned = cleaned.replace(junk.capitalize(), "")
     cleaned = cleaned.strip(" ?.!,")
@@ -535,7 +533,7 @@ def build_prompt(raw_prompt: str, *, style_lora: StyleLora | None = None, reuse_
     else:
         llm_brief = _llm_visual_brief(raw_prompt)
         if not llm_brief:
-            # Fail closed. The old Turkish/tag heuristic fallback could silently
+            # Fail closed. The old English/tag heuristic fallback could silently
             # erase key subject details (for example creature/hybrid anatomy) and
             # send a generic image. Production prompts must come from the Prompt
             # Architect LLM or generation must retry/escalate.
@@ -549,7 +547,7 @@ def build_prompt(raw_prompt: str, *, style_lora: StyleLora | None = None, reuse_
 
 
 def _surprised_expression_requested(lower: str) -> bool:
-    return any(needle in lower for needle in ["şaşır", "saskin", "şaşkın", "surprised", "shocked", "startled"])
+    return any(needle in lower for needle in ['surprise', 'surprised', 'surprised', "surprised", "shocked", "startled"])
 
 
 def _lexicon_negative_tags(lower: str) -> list[str]:
@@ -557,7 +555,7 @@ def _lexicon_negative_tags(lower: str) -> list[str]:
     negatives: list[str] = []
     seen: set[str] = set()
     for entry in _iter_lexicon_entries():
-        needles = [str(item).casefold() for item in entry.get("tr", [])]
+        needles = [str(item).casefold() for item in entry.get("terms", [])]
         if not any(needle and needle in lower for needle in needles):
             continue
         if smile_requested:
@@ -573,7 +571,7 @@ def _lexicon_negative_tags(lower: str) -> list[str]:
 
 def build_negative_prompt(raw_prompt: str) -> str:
     lower = raw_prompt.lower()
-    female_requested = any(needle in lower for needle in ["kadın", "kadin", "girl", "woman", "female", "kız", "kiz", "1girl", "tomboy"])
+    female_requested = any(needle in lower for needle in ['woman', 'woman', "girl", "woman", "female", 'girl', 'girl', "1girl", "tomboy"])
     negatives = [DEFAULT_NEGATIVE]
     if female_requested:
         negatives.append(FEMALE_REQUEST_NEGATIVE)

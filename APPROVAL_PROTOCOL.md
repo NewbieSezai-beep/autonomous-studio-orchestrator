@@ -211,7 +211,7 @@ Being auto-approved does not mean public publish permission. Posting, CSP and Di
 - warm-up phase feed post
 - night 00:00-06:00 public action
 - L2 / spicy / high-skin content
-- Turkish public caption/story/reply
+- Non-English public caption/story/reply
 - price, payment, package, delivery, license, commercial use
 - commission/business detail
 - real person, celebrity, influencer reference
@@ -285,7 +285,7 @@ Safe batch cannot be:
 - reel
 - L2/spicy/high-skin content
 - commission/price/payment/license
-- Turkish public text
+- Non-English public text
 - natural person/IP risk
 - block/report/delete/follow/unfollow/comment
 - night public action

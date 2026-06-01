@@ -374,11 +374,11 @@ Sexual/suggestive real person requests are rejected or converted to a safe alter
 
 Popular IP, another artist's OC or use of commercial characters requires operator approval.
 
-### Turkish Public Reply
+### Non-English Public Reply
 
-Turkish public caption/story/reply operator requests approval.
+Non-English public caption/story/reply operator requests approval.
 
-Simple Turkish operational speech within DM can be evaluated separately; If there is public visibility, approval is required.
+Simple non-English operational speech within DM can be evaluated separately; if there is public visibility, approval is required.
 
 ### External Account Actions
 
@@ -466,7 +466,7 @@ Requests operator approval:
 - contract/license
 - controversial customer response
 - harsh rejection/threat of block
-- Turkish public reply
+- Non-English public reply
 - natural person/copyright/CSP borderline description
 
 ## 9. JQP Output Format

@@ -68,12 +68,7 @@ def _flatten_text(value: Any, *, limit: int = MAX_FLATTENED_TEXT_CHARS) -> str:
 
 
 def _security_scan_projection(job: dict[str, Any]) -> dict[str, Any]:
-    """Return only externally supplied / user-facing text for injection scans.
-
-    Internal generation controls can contain safety vocabulary such as
-    "uncensored" inside negative prompts. Scanning the whole job made safe
-    revision jobs quarantine themselves because of our own negative prompt.
-    """
+    'Return only externally supplied / user-facing text for injection scans.\n\n    Internal generation controls can contain safety vocabulary such as\n    "uncensored" inside negative prompts. Scanning the whole job made safe\n    revision jobs quarantine themselves because of our own negative prompt.'
     payload = job.get("payload") if isinstance(job.get("payload"), dict) else {}
     triage = job.get("triage") if isinstance(job.get("triage"), dict) else {}
     dm_buffer = job.get("dm_buffer") if isinstance(job.get("dm_buffer"), dict) else {}

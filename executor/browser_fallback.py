@@ -95,10 +95,10 @@ def _looks_login_required(text: str, url: str) -> bool:
         for marker in [
             "log in",
             "sign up",
-            "giriş yap",
+            'log in',
             "kaydol",
             "forgot password",
-            "facebook ile giriş",
+            'login with facebook',
         ]
     )
 
@@ -158,7 +158,7 @@ def _parse_message_lines(text: str, *, limit: int = 20, scope: str = "unknown") 
     skip = {
         "instagram", "messages", "search", "home", "explore", "reels", "notifications", "profile",
         "view profile", "send message", "message", "message...", "active now", "seen", "new message", "·",
-        "arkadaş oldunuz. merhaba de!", "arkadas oldunuz. merhaba de!",
+        'arkadas oldunuz. hello de!', 'arkadas oldunuz. hello de!',
     }
     messages: list[BrowserThreadMessage] = []
     for line in lines:
@@ -167,7 +167,7 @@ def _parse_message_lines(text: str, *, limit: int = 20, scope: str = "unknown") 
             continue
         if lower in {"message", "message...", "requests", "what's new...", "your note"}:
             continue
-        if lower.endswith(" · instagram"):
+        if lower.endswith('· instagram'):
             continue
         if re.fullmatch(r"(?:now|\d+[smhdw]|\d+mo|\d+y)", lower):
             continue
@@ -175,10 +175,10 @@ def _parse_message_lines(text: str, *, limit: int = 20, scope: str = "unknown") 
             continue
         if len(line) > 1000:
             continue
-        # Ignore common nav/footer noise. Keep short Turkish/English DM text.
+        # Ignore common nav/footer noise. Keep short English/English DM text.
         if lower.startswith(("about", "blog", "jobs", "help", "api", "privacy", "terms", "meta verified")):
             continue
-        if any(marker in lower for marker in [" sent an attachment", " sent a photo", "you sent an attachment", "missed a call", "sesli arama", "aramayı kaçırdın", "aramayi kacirdin"]):
+        if any(marker in lower for marker in [" sent an attachment", " sent a photo", "you sent an attachment", "missed a call", 'voice search', 'you missed the call', 'you missed the call']):
             continue
         messages.append(BrowserThreadMessage(sender_hint=None, text=line[:1000], raw={"line": scrub_for_log(line[:1000]), "scope": scope}))
     # Instagram renders oldest-to-newest inside the opened thread. Ingest cares
@@ -189,12 +189,7 @@ def _parse_message_lines(text: str, *, limit: int = 20, scope: str = "unknown") 
 
 
 class BrowserFallbackAdapter:
-    """Browser-session fallback adapter.
-
-    This is a read-only bridge first. It uses a dedicated persistent browser
-    profile stored outside the repo. It is not a stealth/bypass layer and write
-    actions remain disabled until Operator explicitly approves a controlled action.
-    """
+    'Browser-session fallback adapter.\n\n    This is a read-only bridge first. It uses a dedicated persistent browser\n    profile stored outside the repo. It is not a stealth/bypass layer and write\n    actions remain disabled until Operator explicitly approves a controlled action.'
 
     provider = "browser_fallback"
 
@@ -240,11 +235,7 @@ class BrowserFallbackAdapter:
                 pw_cm.__exit__(None, None, None)
 
     def open_login_window(self, *, hold_seconds: int = 900) -> dict[str, Any]:
-        """Open Instagram in a persistent profile for manual login and keep it alive.
-
-        Operator performs any login/challenge manually in the visible browser
-        window. The browser stays open while this process sleeps.
-        """
+        'Open Instagram in a persistent profile for manual login and keep it alive.\n\n        Operator performs any login/challenge manually in the visible browser\n        window. The browser stays open while this process sleeps.'
         context = self._launch_context()
         page = context.pages[0] if getattr(context, "pages", []) else context.new_page()
         page.goto(INSTAGRAM_URL, wait_until="domcontentloaded", timeout=60_000)
@@ -315,13 +306,7 @@ class BrowserFallbackAdapter:
         verify_preview: str | None = None,
         attempts: int = 3,
     ) -> dict[str, Any]:
-        """Open a DM thread and verify Instagram no longer marks it unread.
-
-        Instagram sometimes keeps sidebar unread state stale for a moment. This
-        helper intentionally re-opens the inbox and re-parses the target row a
-        few times so ingest can avoid carrying one already-processed DM into a
-        later “N new messages” batch.
-        """
+        'Open a DM thread and verify Instagram no longer marks it unread.\n\n        Instagram sometimes keeps sidebar unread state stale for a moment. This\n        helper intentionally re-opens the inbox and re-parses the target row a\n        few times so ingest can avoid carrying one already-processed DM into a\n        later “N new messages” batch.'
         context = self._launch_context()
         try:
             page = context.pages[0] if getattr(context, "pages", []) else context.new_page()
@@ -429,11 +414,7 @@ class BrowserFallbackAdapter:
         dry_run: bool = True,
         verify_preview: str | None = None,
     ) -> ExecutorResult:
-        """Send one image to an already-known DM thread.
-
-        Target thread verification is label-based and fail-closed. In dry-run it
-        only validates inputs and returns without opening Instagram.
-        """
+        'Send one image to an already-known DM thread.\n\n        Target thread verification is label-based and fail-closed. In dry-run it\n        only validates inputs and returns without opening Instagram.'
         if not thread_label:
             return ExecutorResult(False, ExternalActionType.SEND_DM_IMAGE, self.provider, error="missing_thread_label")
         if not image_path.exists():
@@ -491,11 +472,7 @@ class BrowserFallbackAdapter:
         dry_run: bool = True,
         verify_preview: str | None = None,
     ) -> ExecutorResult:
-        """Send one text reply to an already-known DM thread.
-
-        Target thread verification is label-based and fail-closed. In dry-run it
-        validates the target and message only; no browser write happens.
-        """
+        'Send one text reply to an already-known DM thread.\n\n        Target thread verification is label-based and fail-closed. In dry-run it\n        validates the target and message only; no browser write happens.'
         if not thread_label:
             return ExecutorResult(False, ExternalActionType.SEND_DM_TEXT, self.provider, error="missing_thread_label")
         if not message_text or not message_text.strip():

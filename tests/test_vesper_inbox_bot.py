@@ -39,10 +39,10 @@ class VesperInboxBotTests(unittest.TestCase):
     def test_reject_preserves_reason_as_single_arg(self, run_vesperctl) -> None:
         run_vesperctl.return_value = (0, "Rejected")
 
-        reply = vesper_inbox_bot.handle_command("/reject JOB-001 caption değişsin; rm -rf nope")
+        reply = vesper_inbox_bot.handle_command('/reject JOB-001 revise caption; rm -rf nope')
 
         self.assertEqual(reply, "Rejected")
-        run_vesperctl.assert_called_once_with(["reject", "JOB-001", "--reason", "caption değişsin; rm -rf nope"])
+        run_vesperctl.assert_called_once_with(["reject", "JOB-001", "--reason", 'revise caption; rm -rf nope'])
 
     def test_unauthorized_message_can_be_silently_ignored_by_caller(self) -> None:
         update = {
@@ -57,7 +57,7 @@ class VesperInboxBotTests(unittest.TestCase):
     def test_natural_inbox_is_read_only(self, run_vesperctl) -> None:
         run_vesperctl.return_value = (0, "1 job waiting")
 
-        reply = vesper_inbox_bot.handle_command("bekleyen onayları göster")
+        reply = vesper_inbox_bot.handle_command('show pending approvals')
 
         self.assertEqual(reply, "1 job waiting")
         run_vesperctl.assert_called_once_with(["approvals"])
@@ -66,7 +66,7 @@ class VesperInboxBotTests(unittest.TestCase):
     def test_natural_show_extracts_job_id(self, run_vesperctl) -> None:
         run_vesperctl.return_value = (0, "Job details")
 
-        reply = vesper_inbox_bot.handle_command("TEST-APPROVAL-UNSIGNED-001 göster")
+        reply = vesper_inbox_bot.handle_command('show TEST-APPROVAL-UNSIGNED-001')
 
         self.assertEqual(reply, "Job details")
         run_vesperctl.assert_called_once_with(["show", "TEST-APPROVAL-UNSIGNED-001"])
@@ -84,16 +84,16 @@ class VesperInboxBotTests(unittest.TestCase):
     def test_natural_status(self, run_vesperctl) -> None:
         run_vesperctl.return_value = (0, "[{\"id\": \"JOB-001\"}]")
 
-        reply = vesper_inbox_bot.handle_command("durum ne")
+        reply = vesper_inbox_bot.handle_command('status please')
 
         self.assertEqual(reply, "Vesper OS reachable. Pending approvals: 1. Needs review: 0")
         run_vesperctl.assert_called_once_with(["approvals", "--json"])
 
     @patch("vesper_inbox_bot.run_vesperctl")
     def test_natural_language_does_not_approve_or_reject(self, run_vesperctl) -> None:
-        reply = vesper_inbox_bot.handle_command("JOB-001 onayla")
+        reply = vesper_inbox_bot.handle_command("JOB-001 approve")
 
-        self.assertIn("doğal dille onay/red almıyorum", reply)
+        self.assertIn('do not accept approval/rejection in natural language', reply)
         run_vesperctl.assert_not_called()
 
 
